@@ -19,11 +19,11 @@
 
 """
 Script Name:    Collect Media
-Script Version: 1.0.2
+Script Version: 1.1.1
 Flame Version:  2023
 Written by:     Kyle Obley
 Creation Date:  08.10.21
-Update Date:    12.08.26
+Update Date:    12.01.26
 
 License:        GNU General Public License v3.0 (GPL-3.0) - see LICENSE file for details
 
@@ -53,6 +53,12 @@ To install:
     Copy script into /opt/Autodesk/shared/python/collect_media
 
 Updates:
+
+    v1.1.1 12.01.26
+        - The previous fix only worked on 2027.2 and broke older versions due to how Flame now returns the filepath. get_file_seuence has been udpated to work for both methods.
+
+    v1.1 12.01.26
+        - Re-wrote the get_file_sequence function. It was no longer working properly. Unsure when it stopped, only noticed the error in 2027.2. Might have existed before.
 
     v1.0.2 08.12.21
         - Adjusted formating to adhear to Logik-Portal requirements.
@@ -324,10 +330,11 @@ def get_file_sequence(filepath):
     import re
     import glob
 
-    exlude_list = ["mp4", "mov", "mxf", "braw", "r3d"]
+    # QTs & camera raw
+    exclude_list = ["mp4", "mov", "mxf", "braw", "r3d"]
     sequence = []
-    ext = filepath.split(".")[-1].lower()
-    if ext in exlude_list:
+    ext = os.path.splitext(filepath)[1].lstrip(".").lower()
+    if ext in exclude_list:
         if os.path.isfile(filepath):
 
             # Make an exception for Red. Send path instead with trailing slash
@@ -336,21 +343,38 @@ def get_file_sequence(filepath):
 
             sequence.append(filepath)
     else:
-        try:
-            first_frame_number = re.findall(r'\d+', filepath)[-1]
-            padding = len(first_frame_number)
-            question_marks = ''.join([char*padding for char in "?"])
-            # sanitises filepath incase someone put brackets in the name
-            sanatised_filepath = glob.escape(filepath)
-            glob_to_search = sanatised_filepath.replace(str(first_frame_number) + "." + ext, question_marks + "." + ext)
-            if os.path.isfile(filepath):
-                sequence = glob.glob(glob_to_search)
-        except:
-            if os.path.isfile(filepath):
-                sequence.append(filepath)
+        range_match = re.search(r"\[(\d+)-(\d+)\]", os.path.basename(filepath))
+        frame_match = re.search(r"\.(\d+)(\.[^./\\]+)$", filepath)
+
+        # New Flame (2027.2+): file.[1001-1010].exr -> build paths from the range
+        if range_match:
+            start, end = range_match.groups()
+            pad = len(start)
+            head = filepath[:filepath.rindex("[")]
+            tail = filepath[filepath.rindex("]") + 1:]
+
+            for n in range(int(start), int(end) + 1):
+                frame_path = f"{head}{n:0{pad}d}{tail}"
+                if os.path.isfile(frame_path):
+                    sequence.append(frame_path)
+
+        # Old Flame (2027.1 and lower): file.1001.exr -> find the rest on disk
+        elif frame_match and os.path.isfile(filepath):
+            pad = len(frame_match.group(1))
+            head = filepath[:frame_match.start(1)]
+            tail = filepath[frame_match.end(1):]
+
+            # glob narrows the search, the regex makes sure the wildcard is digits only
+            pattern = re.compile(re.escape(head) + rf"\d{{{pad}}}" + re.escape(tail) + "$")
+            candidates = glob.glob(glob.escape(head) + "?" * pad + glob.escape(tail))
+            sequence = sorted(p for p in candidates if pattern.match(p))
+
+        # Regular single file with no frame number
+        elif os.path.isfile(filepath):
+            sequence.append(filepath)
 
     if sequence:
-        return sorted(sequence)
+        return sequence
 
 #
 # Scrape Workspace
@@ -617,7 +641,7 @@ def collect_media():
 
         # Let's give the user a pretty info message
         dialog = flame.messages.show_in_dialog(
-            title ="Collect Media (v1.0)",
+            title ="Collect Media (v1.1.1)",
             message = "Scraping complete.\n\nProgress and final archive command are in the console.",
             type = "info",
             buttons = ["Close"])
@@ -628,7 +652,7 @@ def collect_media():
 
 def show_message(selection):
     dialog = flame.messages.show_in_dialog(
-        title ="Collect Media (v1.0)",
+        title ="Collect Media (v1.1.1)",
         message = "IMPORT: Only works on the current workspace. Please select if you want to only search for uncached media or everything.\n\nProgress and final archive command are in the console.",
         type = "warning",
         buttons = ["Everything", "Uncached Only"],
