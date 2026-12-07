@@ -9,11 +9,11 @@
 
 """
 Script Name: GateUI
-Script Version: 1.0.0
-Flame Version: 2025.2
+Script Version: 1.1.0
+Flame Version: 2027
 Written by: Michael Vaglienty
 Creation Date: 11.24.26
-Update Date: 11.24.26
+Update Date: 12.06.26
 
 License: MIT License (MIT) - see LICENSE file for details
 
@@ -23,33 +23,37 @@ Description:
 
     Pop-up radial gate menu for Batch, based on the gate UI in Autodesk Toxik.
 
-    The gate works with installed Python scripts and Flame hotkeys (keyboard shortcuts),
-    but only ones that work from Batch.
+    The gate opens at the cursor with a hotkey in the Batch tab (Alt-` unless another is
+    set in the Gate UI Setup window).
 
-    The gate opens at the cursor with a hotkey in Batch (Alt-` unless another is set
-    in the Gate UI Setup window).
+    A separate gate can be set up for each view in the Batch tab: the Batch schematic, the
+    Action schematic, the GMask Tracer schematic, the Media Panel and the viewports. The
+    hotkey opens the gate of the view under the cursor. A view with no tabs set up shows a
+    message offering to open Gate UI Setup.
 
-    Note: the gate opens anywhere in the Batch tab, not only over the Batch schematic.
-    The gate can't tell when the cursor is outside the Batch schematic, so it also opens
-    over areas where a script or hotkey on a tab might fail. Some scripts and hotkeys
-    may not work unless the gate is opened over the Batch schematic. Some things won't
-    work if it is opened over the Media Panel, the Batch node area, or a node's own
-    schematic view such as GMask, GMask Tracer or Action. This is a limitation within
-    the Flame API to be able to tell what part of the Flame UI the cursor is currently
-    over.
+    The gates work with installed Python scripts and Flame hotkeys (keyboard shortcuts).
+    The Batch schematic gate can use the Batch right-click actions of the installed
+    scripts, the Action and GMask Tracer schematic gates their Action right-click actions,
+    and the Media Panel gate their Media Panel right-click actions. No scripts are
+    available for the viewport gate. Flame hotkeys can be used in every view.
 
-    The gate has four or eight tabs. Each tab runs a Batch right-click menu action of
-    another installed script by reference: the script's own action is called, none of
-    its code is copied here. A blank tab only closes the gate. When nothing is selected
-    and the action adds one node, the node is placed where the gate was opened.
+    A gate has four to eight tabs. Each tab runs a right-click menu action of another
+    installed script by reference: the script's own action is called, none of its code is
+    copied here. A blank tab only closes the gate. In the Batch schematic gate, when nothing
+    is selected and the action adds one node, the node is placed where the gate was opened.
 
-    Until the tabs are set up, the top tab opens the Gate UI Setup window and the other
-    three are blank. The Gate UI Setup tab can be replaced with any other action, or put
-    on another tab: it is in the action list of the Gate UI Setup window under GateUI.
- 
+    Until the tabs are set up, the top tab of the Batch Schematic gate opens the Gate UI
+    Setup window and the other three are blank. The gates of the other views start with
+    four blank tabs. The Gate UI Setup tab can be replaced with any other action, or put on
+    another tab: it is in the action list of every view in the Gate UI Setup window under
+    GateUI.
+
 Usage:
 
-    Press the hotkey (Alt-` by default) in Batch.
+    Press the hotkey (Alt-` by default) in the Batch tab with the cursor over the Batch
+    schematic, an Action or GMask Tracer schematic, the Media Panel or a viewport. The gate
+    of that view opens. If none of its tabs are set up, a message asks whether to open Gate
+    UI Setup on that view.
 
     The gate opens with the cursor at its center. Move the cursor from the center
     out through a tab to run it.
@@ -61,9 +65,15 @@ Usage:
 
         Flame Main Menu -> Logik -> Logik Portal Script Setup -> Gate UI Setup
 
-        Drag a Batch action from the list onto a tab of the gate picture. Dropping on
-        a tab that already has an action asks before replacing it. Dragging between
-        two of the four tabs adds four more tabs, one in each space, for eight in all.
+        Gate UI View chooses the view whose gate is shown and set up: Batch Schematic,
+        Action Schematic, GMask Schematic, Media Panel or Viewport. The Available Actions
+        list changes to the actions that work in that view. The tab changes of every view
+        are kept until Save. The window opens on the view it was last showing. Where the
+        view under the cursor can't be detected only Batch Schematic is listed.
+
+        Drag an action from the list onto a tab of the gate picture. Dropping on
+        a tab that already has an action asks before replacing it. Dropping between
+        two tabs adds a new tab there with the action, up to eight tabs.
 
         To run a Flame keyboard shortcut from a tab, drag Flame Hotkey (under Flame, the
         first group at the top of the Available Actions list) onto it and type the
@@ -75,23 +85,39 @@ Usage:
         warning is printed. Cancel adds nothing. Some shortcuts only work in certain
         places, so a valid one can still be refused when swiped.
 
-        Drag a tab onto another tab to move what is on it. A blank tab takes it, a
-        tab that has something on it swaps with it.
+        Drag a tab between two tabs to move it there. Drag a tab onto a blank tab to
+        move what is on it. Drag a tab onto a tab that has something on it to get a
+        menu: Swap trades the two tabs' places, Replace asks first, then puts the
+        dragged tab on that tab and leaves the dragged tab blank.
 
         Click a tab to select it, then edit its name, or clear it with Clear Tab.
-        Add Extra Tabs adds the four extra tabs without dragging. Remove Extra Tabs
-        takes them away again.
+        Add Tab adds a blank tab after the selected tab, or at the end when no tab is
+        selected. Remove Tab removes the selected tab, and asks first if it has a name
+        or an action. The gate has four to eight tabs, and the tabs get bigger or
+        smaller as tabs are added or removed.
+
+        Right-click a tab for Rename Tab, Delete Tab and Add New Tab. Right-click
+        between two tabs to add a new tab there.
 
         To change the hotkey, click Edit Hotkey and press the new key combination
         anywhere in that window. It must include Shift, Control, Alt or Command. Clear
         Hotkey, or Backspace or Delete, empties it, and Save can't be used until a new
         one is pressed. Save in that window saves the hotkey at once and it works
-        straight away, Cancel in Gate UI Setup does not undo it. In Batch that
-        combination then opens the gate instead of doing what Flame used it for.
+        straight away, Cancel in Gate UI Setup does not undo it. In the Batch tab, over
+        the views above, that combination then opens the gate instead of doing what
+        Flame used it for.
 
         UI Scale sets the size of the gate, from 0.1 to 2.0 (1.0 unless another is
         set). Drag the slider left or right, or click it to type a value. The text
         and the ring lines stay the same size. It is saved with Save.
+
+Note: 
+    
+    MacOS and Linux work differently. On macOS the GateUI can tell which view the cursor 
+    is over, so each view has its own gate. The method used for this on macOS doesn't work on 
+    Linux, so on Linux only the Batch Schematic gate is available and it opens anywhere in the 
+    Batch tab. On Linux some scripts and hotkeys may not work unless the gate is opened over 
+    the Batch schematic. Intel Macs work the same way as Linux.
 
 URL:
 
@@ -108,6 +134,19 @@ To install:
 
 Updates:
 
+    v1.1.0 12.06.26
+        - Updated to PyFlameLib v5.6.1.
+        - A separate gate can be set up for the Batch schematic, Action schematic, GMask schematic, 
+          Media Panel and viewports, chosen with the Gate UI View menu in Gate UI Setup. The gate 
+          for the view under the cursor opens. (MacOS Only)
+        - The gate can have any number of tabs from four to eight.
+        - Add Tab and Remove Tab buttons in Gate UI Setup add or remove one tab at a time.
+        - Right-click a tab in Gate UI Setup to rename it, delete it or add a new tab, or right-click 
+          between two tabs to add a tab there.
+        - Drag a tab between two tabs to move it there, or drag an action between two tabs to add a 
+          new tab with it.
+        - Dropping a tab on a tab that has something on it shows a Replace / Swap menu.
+
     v1.0.0 11.24.26
         - Initial release.
 """
@@ -117,10 +156,13 @@ Updates:
 # ==============================================================================
 
 import copy
+import ctypes
 import json
 import math
 import os
+import platform
 import sys
+from enum import Enum
 
 import flame
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -131,7 +173,7 @@ from lib.pyflame_lib_gate_ui import *
 # ==============================================================================
 
 SCRIPT_NAME = 'GateUI'
-SCRIPT_VERSION = 'v1.0.0'
+SCRIPT_VERSION = 'v1.1.0'
 SCRIPT_PATH = os.path.abspath(os.path.dirname(__file__))
 SCRIPT_URL = 'https://logik-portal.com/scripts/gate_ui'
 FONT_PATH = os.path.join(SCRIPT_PATH, 'assets', 'fonts')
@@ -267,11 +309,12 @@ SETUP_WINDOW_NAME = 'Gate UI Setup Window'
 # Script name PyFlameConfig writes into the config file: the script folder name in title case, as PyFlameLib makes it
 CONFIG_SCRIPT_NAME = os.path.basename(SCRIPT_PATH).title().replace('_', ' ')
 
-# The gate has this many sections (tabs), or twice as many once the extra tabs are added
-SECTION_COUNT = 4
+# Fewest and most sections (tabs) the gate can have
+MIN_SECTION_COUNT = 4
+MAX_SECTION_COUNT = 8
 
-# Sections the gate has until Gate UI Setup saves others, clockwise from the top. A section has a
-# 'label' (text shown on its tab) and the Batch right-click action it runs: 'script' (module name of
+# Sections the Batch Schematic gate has until Gate UI Setup saves others, clockwise from the top. A section has a
+# 'label' (text shown on its tab) and the right-click action it runs: 'script' (module name of
 # the installed script), 'group' (names of the menu groups the action is in, None for a group with
 # no name) and 'action' (action name). A blank section has no label and no script. The top tab
 # opens Gate UI Setup and the other three are blank until the user fills them in Gate UI Setup
@@ -301,6 +344,122 @@ DEFAULT_SECTIONS = [
         'action': '',
         },
     ]
+
+# Sections the gates of the other views have until Gate UI Setup saves others: four blank tabs
+BLANK_SECTIONS = [
+    {
+        'label': '',
+        'script': '',
+        'group': [],
+        'action': '',
+        },
+    {
+        'label': '',
+        'script': '',
+        'group': [],
+        'action': '',
+        },
+    {
+        'label': '',
+        'script': '',
+        'group': [],
+        'action': '',
+        },
+    {
+        'label': '',
+        'script': '',
+        'group': [],
+        'action': '',
+        },
+    ]
+
+class FlameArea(Enum):
+    """
+    Flame Area
+    ==========
+
+    Flame areas returned by cursor_area.
+
+    Attributes
+    ----------
+        BATCH_SCHEMATIC (str):
+            Batch schematic.
+
+        ACTION_SCHEMATIC (str):
+            Action schematic.
+
+        GMASK_SCHEMATIC (str):
+            GMask Tracer schematic.
+
+        MEDIA_PANEL (str):
+            Media Panel.
+
+        VIEWPORT (str):
+            Any other view under the cursor in the Batch tab: result views, context views.
+
+        NONE (str):
+            Cursor not over a known area: Batch node bin, bottom panel, tool bars, another screen.
+            Also returned in every tab other than Batch.
+
+        UNKNOWN (str):
+            Areas can't be detected: this platform or Flame version hasn't been verified, the internal
+            Flame functions are missing, or reading them failed.
+    """
+
+    BATCH_SCHEMATIC = 'Batch Schematic'
+    ACTION_SCHEMATIC = 'Action Schematic'
+    GMASK_SCHEMATIC = 'GMask Schematic'
+    MEDIA_PANEL = 'Media Panel'
+    VIEWPORT = 'Viewport'
+    NONE = 'None'
+    UNKNOWN = 'Unknown'
+
+# Flame views a gate can be set up for, in the order Gate UI Setup lists them. Each view has its own gate:
+# 'name' (shown in Gate UI Setup), 'area' (what cursor_area gives over the view), 'hook' (the right-click
+# menu hook whose actions its tabs can run, None for none), 'config_key' (config key of its tabs) and
+# 'default_sections' (its tabs until Gate UI Setup saves others). The Batch Schematic keeps the 'sections' key of
+# older versions. The selection a tab's action gets depends on the hook (see GateUI.view_selection)
+GATE_VIEWS = [
+    {
+        'name': 'Batch Schematic',
+        'area': FlameArea.BATCH_SCHEMATIC,
+        'hook': 'get_batch_custom_ui_actions',
+        'config_key': 'sections',
+        'default_sections': DEFAULT_SECTIONS,
+        },
+    {
+        'name': 'Action Schematic',
+        'area': FlameArea.ACTION_SCHEMATIC,
+        'hook': 'get_action_custom_ui_actions',
+        'config_key': 'sections_action_schematic',
+        'default_sections': BLANK_SECTIONS,
+        },
+    {
+        'name': 'GMask Schematic',
+        'area': FlameArea.GMASK_SCHEMATIC,
+        'hook': 'get_action_custom_ui_actions',
+        'config_key': 'sections_gmask_schematic',
+        'default_sections': BLANK_SECTIONS,
+        },
+    {
+        'name': 'Media Panel',
+        'area': FlameArea.MEDIA_PANEL,
+        'hook': 'get_media_panel_custom_ui_actions',
+        'config_key': 'sections_media_panel',
+        'default_sections': BLANK_SECTIONS,
+        },
+    {
+        'name': 'Viewport',
+        'area': FlameArea.VIEWPORT,
+        'hook': None,
+        'config_key': 'sections_viewport',
+        'default_sections': BLANK_SECTIONS,
+        },
+    ]
+
+# View of the gate that opens where Flame can't tell what the cursor is over, and the view Gate UI Setup opens on
+# until another is chosen
+BATCH_VIEW_NAME = 'Batch Schematic'
 
 # GateUI's own action that opens Gate UI Setup. It is not a Batch menu action, the gate runs it itself
 SETUP_ACTION = {
@@ -354,14 +513,17 @@ DEFAULT_UI_SCALE = 1.0
 UI_SCALE_MIN = 0.1
 UI_SCALE_MAX = 2.0
 
-# Label font size and the widest a label line can be, for a gate with the extra tabs and without
-LABEL_FONT_SIZE = 14
-LABEL_WIDTH = 100
-LABEL_FONT_SIZE_EXTRA = 12
-LABEL_WIDTH_EXTRA = 84
+# Label font size and the widest a label line can be, by number of tabs: the narrower the tabs, the smaller the labels
+LABEL_SIZES = {
+    4: (14, 100),
+    5: (14, 100),
+    6: (13, 92),
+    7: (12, 84),
+    8: (12, 84),
+    }
 
-# Degrees of each space between two tabs in Gate UI Setup where a dragged action adds the extra tabs
-NEW_TAB_ZONE_ANGLE = 30
+# Part of a tab's angle, centered on the line between two tabs, where a drop in Gate UI Setup goes between the tabs
+INSERT_ZONE_FRACTION = 1 / 3
 
 # Kind of data in a drag of a tab in Gate UI Setup. The data is the index of the dragged tab
 TAB_MIME_TYPE = 'application/x-gate-ui-tab'
@@ -385,6 +547,329 @@ GLOW_HOVER_ALPHA = 83
 TAB_BACKING_ALPHA = 153
 
 # ==============================================================================
+# [Cursor Area]
+# ==============================================================================
+# Find the Flame area under the cursor. These call internal Flame functions
+# that are not part of the Flame Python API.
+# ==============================================================================
+
+# Flame versions the internal functions are verified in (macOS arm64 only)
+CURSOR_AREA_FLAME_VERSIONS = (
+    '2027.1', # Same compiled code as 2027.2, not tested live
+    '2027.1.1', # Same compiled code as 2027.2, not tested live
+    '2027.2', # Tested live
+    )
+
+# Flame tabs areas are read in. In any other tab (MediaHub, Conform, Timeline, Effects, Tools) no area is reported
+CURSOR_AREA_TABS = (
+    'Batch',
+    )
+
+# Internal Flame functions (C++ mangled names) used to find the view under the cursor
+CURSOR_AREA_SYMBOLS = {
+    'current_view_manager': '_Z19VMGetCurViewManagerv',
+    'view_at': '_ZN18VMMultiViewManager7getViewEii',
+    'view_uid_at': '_ZN18VMMultiViewManager10getViewUIDEii',
+    'view_name': '_ZN18VMMultiViewManager11getViewNameEi',
+    'media_panel_width': '_Z23EditdeskGetDirAreaWidthv',
+    'media_panel_left_side': '_ZN10EditdeskUI18GetDirViewLeftSideEv',
+    }
+
+# Internal Flame functions, looked up once on first use
+cursor_area_cache = {
+    'loaded': False,
+    'symbols': None,
+    }
+
+def cursor_area_verified() -> bool:
+    """
+    Cursor Area Verified
+    ====================
+
+    Check that this platform and Flame version are ones the internal Flame functions used by
+    cursor_area have been verified in. Nothing is printed.
+
+    Returns
+    -------
+        verified (bool): True on macOS arm64 in a Flame version listed in CURSOR_AREA_FLAME_VERSIONS.
+    """
+
+    try:
+        if sys.platform != 'darwin' or platform.machine() != 'arm64':
+            return False
+
+        return flame.get_version() in CURSOR_AREA_FLAME_VERSIONS
+    except Exception:
+        return False
+
+def get_cursor_area_symbols() -> dict | None:
+    """
+    Get Cursor Area Symbols
+    =======================
+
+    Look up the internal Flame functions used by cursor_area, once. Nothing is looked up on a
+    platform or Flame version that hasn't been verified. If any function is missing, one warning is
+    printed and cursor areas are switched off.
+
+    Returns
+    -------
+        symbols (dict | None): Function name -> ctypes function, or None if cursor areas can't be used.
+    """
+
+    if cursor_area_cache['loaded']:
+        return cursor_area_cache['symbols']
+    cursor_area_cache['loaded'] = True
+
+    # Only call internal Flame functions where they have been verified
+    if not cursor_area_verified():
+        return None
+
+    try:
+        lib = ctypes.CDLL(None)
+
+        def get_function(name: str, restype, *argtypes):
+            """
+            Get Function
+            ============
+
+            Get a function from Flame and set its return and argument types.
+
+            Args
+            ----
+                name (str):
+                    Mangled function name.
+
+                restype (ctypes type):
+                    Return type.
+
+                argtypes (ctypes types):
+                    Argument types.
+
+            Returns
+            -------
+                function (ctypes function): Function ready to call.
+            """
+
+            function = getattr(lib, name)
+            function.restype = restype
+            function.argtypes = list(argtypes)
+
+            return function
+
+        pointer = ctypes.c_void_p
+        integer = ctypes.c_int
+
+        symbols = {
+            'current_view_manager': get_function(CURSOR_AREA_SYMBOLS['current_view_manager'], pointer),
+            'view_at': get_function(CURSOR_AREA_SYMBOLS['view_at'], pointer, pointer, integer, integer),
+            'view_uid_at': get_function(CURSOR_AREA_SYMBOLS['view_uid_at'], integer, pointer, integer, integer),
+            'view_name': get_function(CURSOR_AREA_SYMBOLS['view_name'], ctypes.c_char_p, pointer, integer),
+            'media_panel_width': get_function(CURSOR_AREA_SYMBOLS['media_panel_width'], integer),
+            'media_panel_left_side': get_function(CURSOR_AREA_SYMBOLS['media_panel_left_side'], ctypes.c_bool),
+            }
+    except Exception as e:
+        pyflame.print(f'Cursor areas switched off, Flame functions not found: {e}', print_type=PrintType.WARNING, script_name=SCRIPT_NAME)
+
+        return None
+
+    cursor_area_cache['symbols'] = symbols
+
+    return symbols
+
+def cursor_area_class_name(view: int) -> str:
+    """
+    Cursor Area Class Name
+    ======================
+
+    Read the C++ class name of a Flame view object from its RTTI.
+
+    Args
+    ----
+        view (int): Address of the view object. Must not be 0.
+
+    Returns
+    -------
+        class_name (str): Class name, e.g. 'BatchSchematicView', or '' if it can't be read.
+    """
+
+    # Object -> vtable -> type_info -> name string
+    vtable = ctypes.c_void_p.from_address(view).value
+    if not vtable:
+        return ''
+    type_info = ctypes.c_void_p.from_address(vtable - 8).value
+    if not type_info:
+        return ''
+
+    # High bit of the name pointer is a flag on arm64 macOS, not part of the address
+    name_address = (ctypes.c_void_p.from_address(type_info + 8).value or 0) & 0x7fffffffffffffff
+    if not name_address:
+        return ''
+
+    # Name is the mangled form, e.g. '18BatchSchematicView', so strip the length digits
+    return ctypes.string_at(name_address, 60).split(b'\0')[0].decode().lstrip('0123456789')
+
+def view_under_cursor(symbols: dict) -> tuple | None:
+    """
+    View Under Cursor
+    =================
+
+    Find the Flame view under the cursor. Errors are passed on to the caller.
+
+    Args
+    ----
+        symbols (dict): Result of get_cursor_area_symbols. Must not be None.
+
+    Returns
+    -------
+        view (tuple | None): ('MediaPanel', '') over the Media Panel, (view class name, view name) over any other view,
+            or None below a Media Panel that isn't full height, outside Flame's window, with no main
+            window or when there's no view.
+    """
+
+    # Flame draws its whole UI in one window
+    app = QtWidgets.QApplication.instance()
+    if app is None:
+        return None
+    main_windows = [widget for widget in app.topLevelWidgets() if widget.objectName() == 'CF Main Window']
+    if not main_windows:
+        return None
+    main_window = main_windows[0]
+
+    # Flame's origin is bottom-left, in device pixels
+    cursor = main_window.mapFromGlobal(QtGui.QCursor.pos())
+    pixel_ratio = main_window.devicePixelRatioF()
+    window_width = int(main_window.width() * pixel_ratio)
+    window_height = int(main_window.height() * pixel_ratio)
+    x = int(cursor.x() * pixel_ratio)
+    y = int((main_window.height() - cursor.y()) * pixel_ratio)
+
+    # Cursor outside Flame's window (another screen), no area
+    if x < 0 or x >= window_width or y < 0 or y >= window_height:
+        return None
+
+    # View manager of the current tab, may be 0
+    view_manager = symbols['current_view_manager']()
+
+    # Media Panel columns, on the left or right side of the window
+    media_panel_width = symbols['media_panel_width']()
+    left_side = bool(symbols['media_panel_left_side']())
+    if left_side:
+        media_panel_start = 0
+        media_panel_end = media_panel_width
+    else:
+        media_panel_start = window_width - media_panel_width
+        media_panel_end = window_width
+
+    if bool(flame.media_panel.visible) and media_panel_start <= x < media_panel_end:
+        full_height = bool(flame.media_panel.full_height) or bool(flame.media_panel.full_width)
+        if full_height or not view_manager:
+            return ('MediaPanel', '')
+
+        # A Media Panel that isn't full height ends where the viewports end, and Flame's bottom panel
+        # runs under it. No Flame function gives its height, so the row is inside the Media Panel
+        # when a viewport exists on the same row: probe just beside the panel, further in, the
+        # middle of the viewport area and near the far edge of the window
+        if left_side:
+            probe_xs = (
+                media_panel_width + 40,
+                media_panel_width + 300,
+                (media_panel_width + window_width) // 2,
+                window_width - 40,
+                )
+        else:
+            probe_xs = (
+                window_width - media_panel_width - 40,
+                window_width - media_panel_width - 300,
+                (window_width - media_panel_width) // 2,
+                40,
+                )
+
+        # Only probe inside the window and outside the panel's own columns
+        probe_xs = [probe_x for probe_x in probe_xs if 0 <= probe_x < window_width and not media_panel_start <= probe_x < media_panel_end]
+        if any(symbols['view_at'](view_manager, probe_x, y) for probe_x in probe_xs):
+            return ('MediaPanel', '')
+
+        # Below the Media Panel, no area
+        return None
+
+    # View under the cursor in the current tab
+    if not view_manager:
+        return None
+    view = symbols['view_at'](view_manager, x, y)
+    if not view:
+        return None
+
+    # View names only exist for uids from 10000 up
+    view_name = ''
+    uid = symbols['view_uid_at'](view_manager, x, y)
+    if uid >= 10000:
+        view_name = (symbols['view_name'](view_manager, uid) or b'').decode(errors='replace')
+
+    return (cursor_area_class_name(view), view_name)
+
+def cursor_area() -> FlameArea:
+    """
+    Cursor Area
+    ===========
+
+    Get the Flame area under the cursor right now.
+
+    Uses internal Flame functions that are not part of the Flame Python API. They are only used on
+    macOS (Apple silicon) in Flame 2027.1, 2027.1.1 and 2027.2. On any other platform or Flame version
+    FlameArea.UNKNOWN is returned and nothing is printed.
+
+    The internal functions are looked up once, on the first call. If any is missing, a warning is
+    printed once and FlameArea.UNKNOWN is returned from then on. If reading them fails, the error
+    is printed and FlameArea.UNKNOWN is returned. This function never raises.
+
+    The area is read at the moment of the call, so call it once per event, such as a hotkey press,
+    not from a timer or a loop. Areas are only reported in the Batch tab: in every other tab
+    FlameArea.NONE is returned and no internal Flame function is called.
+
+    Returns
+    -------
+        area (FlameArea): FlameArea.BATCH_SCHEMATIC, FlameArea.ACTION_SCHEMATIC, FlameArea.GMASK_SCHEMATIC or
+            FlameArea.MEDIA_PANEL over those areas. FlameArea.VIEWPORT over any other view in the Batch tab.
+            FlameArea.NONE when the cursor is not over a known area (Batch node bin, bottom panel, tool bars,
+            another screen), there is no Flame main window, or the current tab is not Batch.
+            FlameArea.UNKNOWN when areas can't be detected.
+    """
+
+    symbols = get_cursor_area_symbols()
+    if symbols is None:
+        return FlameArea.UNKNOWN
+
+    try:
+        # Areas are only read in the Flame tabs they are supported in
+        if flame.get_current_tab() not in CURSOR_AREA_TABS:
+            return FlameArea.NONE
+
+        view = view_under_cursor(symbols)
+    except Exception as e:
+        pyflame.print(f'Could not read the area under the cursor: {e}', print_type=PrintType.ERROR, script_name=SCRIPT_NAME)
+
+        return FlameArea.UNKNOWN
+
+    if view is None:
+        return FlameArea.NONE
+    view_class, view_name = view
+
+    if view_class == 'MediaPanel':
+        return FlameArea.MEDIA_PANEL
+
+    # GMask Tracer schematics report the Action schematic class, with a view name like 'GMask TracerSchm'
+    if view_class == 'GMaskSchematicView' or (view_class == 'VMActionSchematicView' and view_name.startswith('GMask')):
+        return FlameArea.GMASK_SCHEMATIC
+
+    if view_class == 'BatchSchematicView':
+        return FlameArea.BATCH_SCHEMATIC
+
+    if view_class == 'VMActionSchematicView':
+        return FlameArea.ACTION_SCHEMATIC
+
+    return FlameArea.VIEWPORT
+
+# ==============================================================================
 # [Main Script]
 # ==============================================================================
 
@@ -400,17 +885,88 @@ def load_config() -> PyFlameConfig:
         settings (PyFlameConfig): PyFlameConfig object with the loaded config values.
     """
 
-    settings = PyFlameConfig(
-        config_values={
-            'sections': copy.deepcopy(DEFAULT_SECTIONS),
+    # Tabs of every view, then the settings all views share
+    config_values = {view['config_key']: copy.deepcopy(view['default_sections']) for view in GATE_VIEWS}
+    config_values.update(
+        {
             'hotkey_key': DEFAULT_HOTKEY_KEY,
             'hotkey_modifiers': DEFAULT_HOTKEY_MODIFIERS,
             'ui_scale': DEFAULT_UI_SCALE,
-            },
+            'setup_view': BATCH_VIEW_NAME,
+            }
+        )
+
+    settings = PyFlameConfig(
+        config_values=config_values,
         config_path=CONFIG_PATH,
         )
 
     return settings
+
+def gate_view(view_name: str) -> dict | None:
+    """
+    Gate View
+    =========
+
+    Get a view of GATE_VIEWS by its name.
+
+    Args
+    ----
+        view_name (str): Name of the view, such as Batch Schematic.
+
+    Returns
+    -------
+        view (dict | None): The view. None if there is no view with that name.
+    """
+
+    for view in GATE_VIEWS:
+        if view['name'] == view_name:
+            return view
+
+    return None
+
+def area_view(area: FlameArea) -> dict | None:
+    """
+    Area View
+    =========
+
+    Get the view of GATE_VIEWS for a Flame area.
+
+    Args
+    ----
+        area (FlameArea): Flame area under the cursor, from cursor_area.
+
+    Returns
+    -------
+        view (dict | None): The view. None if no view is set up for that area, such as FlameArea.NONE or FlameArea.UNKNOWN.
+    """
+
+    for view in GATE_VIEWS:
+        if view['area'] == area:
+            return view
+
+    return None
+
+def clean_view_name(view_name) -> str:
+    """
+    Clean View Name
+    ===============
+
+    Check a view name, such as the one Gate UI Setup was last showing, read from the config file.
+
+    Args
+    ----
+        view_name (any): View name to check.
+
+    Returns
+    -------
+        view_name (str): The name if it is a view of GATE_VIEWS, otherwise Batch Schematic.
+    """
+
+    if isinstance(view_name, str) and gate_view(view_name) is not None:
+        return view_name
+
+    return BATCH_VIEW_NAME
 
 def clean_ui_scale(ui_scale) -> float:
     """
@@ -625,26 +1181,30 @@ def blank_section() -> dict:
         'action': '',
         }
 
-def clean_sections(sections) -> list:
+def clean_sections(sections, default_sections: list=DEFAULT_SECTIONS) -> list:
     """
     Clean Sections
     ==============
 
     Get a usable list of sections from a saved value. Anything that is not a list of four
-    or eight sections gives the default sections, and missing or wrong values in a section
+    to eight sections gives the default sections, and missing or wrong values in a section
     are replaced with blank ones, so a damaged config can never break the gate.
 
     Args
     ----
-        sections (list): Sections as loaded from the config.
+        sections (list):
+            Sections as loaded from the config.
+
+        default_sections (list):
+            Sections to use instead when the saved value is not usable: the view's default sections.
 
     Returns
     -------
-        sections (list): New list of four or eight section dicts.
+        sections (list): New list of four to eight section dicts.
     """
 
-    if not isinstance(sections, list) or len(sections) not in (SECTION_COUNT, SECTION_COUNT * 2):
-        return copy.deepcopy(DEFAULT_SECTIONS)
+    if not isinstance(sections, list) or not MIN_SECTION_COUNT <= len(sections) <= MAX_SECTION_COUNT:
+        return copy.deepcopy(default_sections)
 
     cleaned_sections = []
 
@@ -662,69 +1222,32 @@ def clean_sections(sections) -> list:
 
     return cleaned_sections
 
-def load_sections() -> list:
+def load_sections(view_name: str=BATCH_VIEW_NAME) -> list:
     """
     Load Sections
     =============
 
-    Load the gate's sections from the config file. If the config can't be read the default
-    sections are used.
+    Load the sections of a view's gate from the config file. If the config can't be read the
+    view's default sections are used.
+
+    Args
+    ----
+        view_name (str): Name of the view, such as Batch Schematic. An unknown name gives the Batch Schematic's sections.
 
     Returns
     -------
-        sections (list): List of four or eight section dicts.
+        sections (list): List of four to eight section dicts.
     """
 
+    view = gate_view(clean_view_name(view_name))
+
     try:
-        sections = load_config().sections
+        sections = load_config().get(view['config_key'])
     except Exception as e:
         pyflame.print(f'Config could not be loaded, using the default tabs: {e}', print_type=PrintType.ERROR, script_name=SCRIPT_NAME)
         sections = None
 
-    return clean_sections(sections)
-
-def add_extra_sections(sections: list) -> list:
-    """
-    Add Extra Sections
-    ==================
-
-    Get eight sections from four by adding a blank section after each one, so the four
-    keep their places and a new tab sits in each space between them.
-
-    Args
-    ----
-        sections (list): The four sections.
-
-    Returns
-    -------
-        sections (list): New list of eight sections. The extra ones have the odd indexes.
-    """
-
-    extra_sections = []
-
-    for section in sections:
-        extra_sections.append(section)
-        extra_sections.append(blank_section())
-
-    return extra_sections
-
-def remove_extra_sections(sections: list) -> list:
-    """
-    Remove Extra Sections
-    =====================
-
-    Get the four original sections from eight by dropping the four extra ones.
-
-    Args
-    ----
-        sections (list): The eight sections.
-
-    Returns
-    -------
-        sections (list): New list of the four sections with even indexes.
-    """
-
-    return sections[::2]
+    return clean_sections(sections, view['default_sections'])
 
 def group_name(group: list) -> str:
     """
@@ -772,17 +1295,21 @@ def section_name(section: dict) -> str:
 
     return f'{label} ({group_name(section["group"])} / {action_name})'
 
-def get_script_actions(script) -> list:
+def get_script_actions(script, hook: str='get_batch_custom_ui_actions') -> list:
     """
     Get Script Actions
     ==================
 
-    Get the Batch right-click menu actions of an installed script, by calling the same
-    hook Flame calls to build the menu.
+    Get the right-click menu actions of an installed script, by calling the same hook Flame
+    calls to build the menu.
 
     Args
     ----
-        script (module): Script module with a get_batch_custom_ui_actions function.
+        script (module):
+            Script module with the hook function.
+
+        hook (str):
+            Name of the right-click menu hook, such as get_batch_custom_ui_actions.
 
     Returns
     -------
@@ -816,18 +1343,22 @@ def get_script_actions(script) -> list:
 
     actions = []
 
-    add_actions(script.get_batch_custom_ui_actions(), [])
+    add_actions(getattr(script, hook)(), [])
 
     return actions
 
-def find_batch_actions() -> list:
+def find_actions(hook: str | None) -> list:
     """
-    Find Batch Actions
-    ==================
+    Find Actions
+    ============
 
-    Find every Batch right-click menu action of the installed scripts. Flame loads each
-    hook script as a top-level module, so the loaded modules in the Flame Python hook
-    folder are asked for their actions. A script whose hook fails is left out.
+    Find every right-click menu action of the installed scripts for a view's hook. Flame
+    loads each hook script as a top-level module, so the loaded modules in the Flame Python
+    hook folder are asked for their actions. A script whose hook fails is left out.
+
+    Args
+    ----
+        hook (str | None): Name of the view's right-click menu hook, such as get_batch_custom_ui_actions. None for a view with no hook, which only gets GateUI's own action and the Flame Hotkey item.
 
     Returns
     -------
@@ -839,6 +1370,9 @@ def find_batch_actions() -> list:
     # GateUI's own action, so a tab can open Gate UI Setup, and the Flame Hotkey item, so a tab can run a Flame shortcut
     actions = [copy.deepcopy(SETUP_ACTION), copy.deepcopy(FLAME_HOTKEY_ACTION)]
 
+    if hook is None:
+        return actions
+
     for script_name, script in sorted(sys.modules.items()):
         try:
             if script_name == __name__:
@@ -849,10 +1383,10 @@ def find_batch_actions() -> list:
             if not isinstance(script_file, str) or not os.path.realpath(script_file).startswith(hook_path):
                 continue
 
-            if not callable(getattr(script, 'get_batch_custom_ui_actions', None)):
+            if not callable(getattr(script, hook, None)):
                 continue
 
-            for group, action in get_script_actions(script):
+            for group, action in get_script_actions(script, hook):
                 if isinstance(action.get('name'), str):
                     actions.append(
                         {
@@ -1026,11 +1560,10 @@ def gate_labels(sections: list, font_family: str, scale: float=1.0) -> tuple:
     label_radius = LABEL_RADIUS * scale
     label_ring_space = LABEL_RING_SPACE * scale
 
-    # Smaller labels on narrower lines when the gate has the extra tabs
-    extra_sections = len(sections) > SECTION_COUNT
+    # Smaller labels on narrower lines as the gate has more tabs
+    font_size, label_width = LABEL_SIZES[len(sections)]
     label_font = QtGui.QFont(font_family)
-    label_font.setPixelSize(LABEL_FONT_SIZE_EXTRA if extra_sections else LABEL_FONT_SIZE)
-    label_width = LABEL_WIDTH_EXTRA if extra_sections else LABEL_WIDTH
+    label_font.setPixelSize(font_size)
     font_metrics = QtGui.QFontMetrics(label_font)
 
     section_angle = 360 / len(sections)
@@ -1196,7 +1729,7 @@ def paint_gate(painter, sections: list, font_family: str, hover_section=None, se
 
 class GateUI(QtWidgets.QWidget):
 
-    def __init__(self, sections: list, ui_scale: float=DEFAULT_UI_SCALE) -> None:
+    def __init__(self, sections: list, ui_scale: float=DEFAULT_UI_SCALE, view_name: str=BATCH_VIEW_NAME) -> None:
         """
         Init
         ====
@@ -1211,11 +1744,16 @@ class GateUI(QtWidgets.QWidget):
 
             ui_scale (float):
                 UI Scale set in Gate UI Setup. The gate is GATE_SCALE times this.
+
+            view_name (str):
+                Name of the view the gate is for, such as Batch Schematic. Decides which
+                right-click menu hook its tabs' actions come from and what selection they get.
         """
 
         super().__init__()
 
         self.sections = sections
+        self.view = gate_view(clean_view_name(view_name))
         self.scale = GATE_SCALE * ui_scale
         self.hover_section = None
         self.triggered = False
@@ -1297,18 +1835,21 @@ class GateUI(QtWidgets.QWidget):
         ==============
 
         Show the gate centered on the cursor, without taking keyboard focus from Flame.
-        Remember where the cursor is in the Batch schematic, so a node a tab adds can be
-        placed there instead of where the swipe ended.
+        For the Batch Schematic gate, remember where the cursor is in the Batch schematic,
+        so a node a tab adds can be placed there instead of where the swipe ended.
         """
 
         self.hover_section = None
         self.triggered = False
 
-        # Batch gives the cursor's schematic position as (x, y), and () outside the Batch tab
-        try:
-            schematic_position = tuple(flame.batch.cursor_position)
-        except Exception:
-            schematic_position = ()
+        # Batch gives the cursor's schematic position as (x, y), and () outside the Batch tab. Only the
+        # Batch Schematic gate places new nodes
+        schematic_position = ()
+        if self.view['name'] == BATCH_VIEW_NAME:
+            try:
+                schematic_position = tuple(flame.batch.cursor_position)
+            except Exception:
+                schematic_position = ()
         self.schematic_position = schematic_position if len(schematic_position) == 2 else ()
 
         # Center window on cursor, and remember where the cursor was for track_cursor
@@ -1418,16 +1959,17 @@ class GateUI(QtWidgets.QWidget):
         Run Script
         ==========
 
-        Run a section's action: a Batch right-click menu action of another installed script,
-        GateUI's own action that opens Gate UI Setup, or a Flame keyboard shortcut.
+        Run a section's action: a right-click menu action of another installed script for the
+        gate's view, GateUI's own action that opens Gate UI Setup, or a Flame keyboard shortcut.
         Flame loads every hook script as a top-level module, so the script is looked up by
-        name, asked for its menu actions as Flame does, and the action is called. None of
-        the script's code is copied here.
+        name, asked for its menu actions through the view's hook as Flame does, and the action
+        is called with the selection Flame would give it (see view_selection). None of the
+        script's code is copied here.
 
         Prints which action was run, or why it could not be.
 
-        When nothing is selected and the action adds exactly one node, the node is moved to
-        where the gate was opened.
+        In the Batch Schematic gate only: when nothing is selected and the action adds exactly
+        one node, the node is moved to where the gate was opened.
 
         Args
         ----
@@ -1463,18 +2005,26 @@ class GateUI(QtWidgets.QWidget):
 
             return
 
+        hook = self.view['hook']
+
         try:
 
             # Get the script Flame has already loaded
             script = sys.modules.get(section['script'])
-            if script is None or not callable(getattr(script, 'get_batch_custom_ui_actions', None)):
+            if script is None:
                 pyflame.print(f'{name} could not be run, the {section["script"]} script is not installed.', print_type=PrintType.ERROR, script_name=SCRIPT_NAME)
 
                 return
 
-            # Get the action from the script's own Batch menu
+            # The script must still have the view's right-click menu
+            if hook is None or not callable(getattr(script, hook, None)):
+                pyflame.print(f'{name} could not be run, the {section["script"]} script has no {self.view["name"]} actions.', print_type=PrintType.ERROR, script_name=SCRIPT_NAME)
+
+                return
+
+            # Get the action from the script's own right-click menu for the view
             action = None
-            for script_group, script_action in get_script_actions(script):
+            for script_group, script_action in get_script_actions(script, hook):
                 if script_group == section['group'] and script_action.get('name') == section['action']:
                     action = script_action
                     break
@@ -1484,8 +2034,8 @@ class GateUI(QtWidgets.QWidget):
 
                 return
 
-            # Same selection Flame passes to a Batch right-click menu
-            selection = tuple(flame.batch.selected_nodes.get_value())
+            # Same selection Flame passes to the view's right-click menu
+            selection = self.view_selection()
 
             # Check that the action's menu would show for the selection
             if 'isVisible' in action and not action['isVisible'](selection):
@@ -1495,9 +2045,9 @@ class GateUI(QtWidgets.QWidget):
 
             pyflame.print(f'Executed: {name}', script_name=SCRIPT_NAME)
 
-            # With nothing selected, note the nodes there are now so a node the action adds can be found
+            # With nothing selected, note the nodes there are now so a node the action adds can be found. Batch Schematic only
             node_names = None
-            if not selection and self.schematic_position:
+            if not selection and self.schematic_position and self.view['name'] == BATCH_VIEW_NAME:
                 node_names = self.batch_node_names()
 
             action['execute'](selection)
@@ -1509,6 +2059,47 @@ class GateUI(QtWidgets.QWidget):
 
         if node_names is not None:
             self.move_new_node(node_names)
+
+    def view_selection(self) -> tuple:
+        """
+        View Selection
+        ==============
+
+        Get the selection Flame passes to the right-click menu of the gate's view, by its hook:
+        the selected Batch nodes for the Batch schematic, the selected Media Panel entries for
+        the Media Panel, and the selected nodes of the Action or GMask Tracer node being edited
+        for the Action and GMask schematics. Reading the Batch selection can raise, as before;
+        every other view gives an empty selection if it can't be read.
+
+        Returns
+        -------
+            selection (tuple): Selected Flame objects. Empty for a view with no hook.
+        """
+
+        hook = self.view['hook']
+
+        if hook == 'get_batch_custom_ui_actions':
+            return tuple(flame.batch.selected_nodes.get_value())
+
+        try:
+            if hook == 'get_media_panel_custom_ui_actions':
+                return tuple(flame.media_panel.selected_entries)
+
+            if hook == 'get_action_custom_ui_actions':
+
+                # The Action or GMask Tracer being edited is the current Batch node, or the node an Action Media node feeds
+                if flame.get_current_tab() != 'Batch':
+                    return ()
+
+                node = flame.batch.current_node.get_value()
+                if str(node.type)[1:-1] == 'Action Media':
+                    node = flame.batch.get_node(node.sockets.get('output').get('Result')[0])
+
+                return tuple(node.selected_nodes.get_value())
+        except Exception:
+            return ()
+
+        return ()
 
     def batch_node_names(self) -> set | None:
         """
@@ -1731,27 +2322,29 @@ class GateUISetupHotkeyFilter(QtCore.QObject):
 
 class GateUISetupGraphic(QtWidgets.QWidget):
 
-    def __init__(self, sections: list, dragged_action, confirm_replace, sections_changed, name_flame_hotkey) -> None:
+    def __init__(self, sections: list, dragged_action, confirm_replace, sections_changed, name_flame_hotkey, rename_tab, remove_tab, add_tab) -> None:
         """
         Init
         ====
 
-        Build the picture of the gate for the Gate UI Setup window. Batch actions are dropped
-        on its tabs, a tab can be dragged onto another tab, and a click selects a tab.
+        Build the picture of the gate for the Gate UI Setup window. Actions are dropped
+        on its tabs or between them, a tab can be dragged onto another tab or between two
+        tabs, a click selects a tab, and a right-click shows a menu for a tab or the space
+        between two tabs.
 
         Args
         ----
             sections (list):
-                The gate's four or eight section dicts. Read the edited ones back from the
+                The gate's four to eight section dicts. Read the edited ones back from the
                 sections attribute.
 
             dragged_action (callable):
-                Called with the widget a drag started in. Returns the Batch action being
+                Called with the widget a drag started in. Returns the action being
                 dragged ('script', 'group' and 'action'), or None if the drag is something else.
 
             confirm_replace (callable):
-                Called with a section and the action dropped on it. Returns True if the
-                section's action should be replaced.
+                Called with a section and the name of what is dropped on it. Returns True if
+                the section should be replaced.
 
             sections_changed (callable):
                 Called with no arguments after a drop or a click changed the sections or
@@ -1760,6 +2353,15 @@ class GateUISetupGraphic(QtWidgets.QWidget):
             name_flame_hotkey (callable):
                 Called with no arguments when the Flame Hotkey item is dropped. Returns the
                 Flame shortcut action to put on the tab, or None to add nothing.
+
+            rename_tab (callable):
+                Called with no arguments to let the user type a new name for the selected tab.
+
+            remove_tab (callable):
+                Called with no arguments to remove the selected tab.
+
+            add_tab (callable):
+                Called with the index a new blank tab goes at, to add it there.
         """
 
         super().__init__()
@@ -1769,11 +2371,18 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         self.confirm_replace = confirm_replace
         self.sections_changed = sections_changed
         self.name_flame_hotkey = name_flame_hotkey
+        self.rename_tab = rename_tab
+        self.remove_tab = remove_tab
+        self.add_tab = add_tab
 
-        # Tab under a dragged action, the selected tab, and if the extra tabs are being shown for a drag
+        # Tab highlighted under a drag (an index of the tabs as drawn) and the selected tab
         self.hover_section = None
         self.selected_section = None
-        self.extra_preview = False
+
+        # Where a drag would drop, worked out on the sections as saved: ('tab', index) on a tab, ('insert', index)
+        # between two tabs, or None. And the dragged tab's index for a drag of a tab, None for a dragged action
+        self.drop_target = None
+        self.drag_source = None
 
         # Tab the mouse was pressed on and where, to tell a drag of the tab from a click
         self.press_section = None
@@ -1792,22 +2401,56 @@ class GateUISetupGraphic(QtWidgets.QWidget):
 
     # ==============================================================================
 
+    def tab_order(self, drop_target: tuple | None, source_index: int | None) -> list:
+        """
+        Tab Order
+        =========
+
+        Get the order the tabs would have after a drop between two tabs. A dragged action adds a
+        new tab there, a dragged tab moves there. Any other drop leaves the order as it is.
+
+        Args
+        ----
+            drop_target (tuple | None):
+                Where the drop is, from drop_target_at.
+
+            source_index (int | None):
+                Index of the dragged tab, None for a dragged action.
+
+        Returns
+        -------
+            order (list): Index in sections of each tab in its new order. None for the new tab.
+        """
+
+        order = list(range(len(self.sections)))
+
+        if drop_target is None or drop_target[0] != 'insert':
+            return order
+
+        insert_index = drop_target[1]
+
+        if source_index is None:
+            order.insert(insert_index, None)
+        else:
+            # The tabs after the dragged one move up one when it is taken out
+            order.remove(source_index)
+            order.insert(insert_index if insert_index <= source_index else insert_index - 1, source_index)
+
+        return order
+
     def shown_sections(self) -> list:
         """
         Shown Sections
         ==============
 
-        Get the sections as drawn: with four blank extra ones while a drag is showing the extra tabs.
+        Get the sections as drawn: while a drag is between two tabs, as they would be after the drop.
 
         Returns
         -------
-            sections (list): Four or eight section dicts.
+            sections (list): Section dicts.
         """
 
-        if self.extra_preview:
-            return add_extra_sections(self.sections)
-
-        return self.sections
+        return [blank_section() if index is None else self.sections[index] for index in self.tab_order(self.drop_target, self.drag_source)]
 
     def angle_at(self, position) -> float | None:
         """
@@ -1857,27 +2500,52 @@ class GateUISetupGraphic(QtWidgets.QWidget):
 
         return int(((angle + section_angle / 2) % 360) // section_angle)
 
-    def in_new_tab_zone(self, angle: float) -> bool:
+    def drop_target_at(self, angle: float, source_index: int | None) -> tuple:
         """
-        In New Tab Zone
-        ===============
+        Drop Target At
+        ==============
 
-        Check if an angle is in one of the spaces between the four tabs, where a dragged
-        action adds the extra tabs.
+        Get where a drop at an angle goes, worked out on the sections as saved (never on a
+        preview, so the target doesn't change as the preview moves the tabs). Near the line
+        between two tabs the drop goes between them: a dragged tab can always go there, a
+        dragged action only while the gate has fewer than the most tabs. Anywhere else it
+        goes on the tab at the angle.
 
         Args
         ----
-            angle (float): Degrees clockwise from the top.
+            angle (float):
+                Degrees clockwise from the top.
+
+            source_index (int | None):
+                Index of the dragged tab, None for a dragged action.
 
         Returns
         -------
-            in_zone (bool): True if the angle is within half a zone of the middle of a space.
+            drop_target (tuple): ('tab', index) for a drop on a tab. ('insert', index) for a drop
+                between two tabs, where index is where the tab goes in the list: the space
+                between the last tab and the top tab is the end of the list, so the top tab
+                stays on top. A dragged tab dropped in a space next to it stays where it is.
         """
 
-        section_angle = 360 / SECTION_COUNT
-        from_space = (angle - section_angle / 2) % section_angle
+        section_count = len(self.sections)
+        section_angle = 360 / section_count
 
-        return min(from_space, section_angle - from_space) <= NEW_TAB_ZONE_ANGLE / 2
+        # Near the line between two tabs the drop goes between them
+        if source_index is not None or section_count < MAX_SECTION_COUNT:
+            from_line = (angle - section_angle / 2) % section_angle
+            if min(from_line, section_angle - from_line) <= section_angle * INSERT_ZONE_FRACTION / 2:
+
+                # Index of the tab before the line, clockwise
+                before_index = round((angle - section_angle / 2) / section_angle) % section_count
+                insert_index = before_index + 1
+
+                # A dragged tab next to the line stays where it is (also when it is the top tab)
+                if source_index is not None and (before_index + 1) % section_count == source_index:
+                    insert_index = source_index
+
+                return ('insert', insert_index)
+
+        return ('tab', self.section_at_angle(angle, section_count))
 
     def in_gate(self, position) -> bool:
         """
@@ -1897,35 +2565,41 @@ class GateUISetupGraphic(QtWidgets.QWidget):
 
         return math.hypot(position.x() - self.width() / 2, position.y() - self.height() / 2) <= GLOW_RADIUS * self.gate_size / WIDGET_SIZE
 
-    def drag_over(self, position, gate_only: bool=False) -> None:
+    def drag_over(self, position, source_index: int | None=None) -> None:
         """
         Drag Over
         =========
 
-        Highlight the tab under a drag. Over a space between the four tabs the four extra
-        tabs are shown, and they stay shown until the drag leaves or drops.
+        Find where a drag would drop and highlight it. On a tab that tab is highlighted.
+        Between two tabs the gate is shown as it would be after the drop, with the new or
+        moved tab highlighted.
 
         Args
         ----
             position (QPoint):
                 Where the drag is, in the widget.
 
-            gate_only (bool):
-                True for a dragged tab: off the drawn gate no tab is highlighted, so a drop
-                there changes nothing.
+            source_index (int | None):
+                Index of the dragged tab, None for a dragged action. Off the drawn gate a
+                dragged tab has nowhere to drop, so a drop there changes nothing.
         """
 
         angle = self.angle_at(position)
 
-        if angle is None or (gate_only and not self.in_gate(position)):
-            hover_section = None
+        self.drag_source = source_index
+
+        if angle is None or (source_index is not None and (not self.in_gate(position) or not 0 <= source_index < len(self.sections))):
+            self.drop_target = None
+            self.hover_section = None
         else:
-            if not self.extra_preview and len(self.sections) == SECTION_COUNT and self.in_new_tab_zone(angle):
-                self.extra_preview = True
+            self.drop_target = self.drop_target_at(angle, source_index)
 
-            hover_section = self.section_at_angle(angle, len(self.shown_sections()))
+            # Highlight in the tabs as drawn: the new tab, or the moved tab, while between two tabs
+            if self.drop_target[0] == 'insert':
+                self.hover_section = self.tab_order(self.drop_target, source_index).index(source_index)
+            else:
+                self.hover_section = self.drop_target[1]
 
-        self.hover_section = hover_section
         self.update()
 
     def drag_leave(self) -> None:
@@ -1933,11 +2607,13 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         Drag Leave
         ==========
 
-        Stop highlighting, and stop showing the extra tabs, when a drag leaves without dropping.
+        Stop highlighting, and stop showing the gate as it would be after the drop, when a
+        drag leaves without dropping.
         """
 
         self.hover_section = None
-        self.extra_preview = False
+        self.drop_target = None
+        self.drag_source = None
         self.update()
 
     def drop(self, position, action: dict) -> None:
@@ -1946,9 +2622,9 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         ====
 
         Put a dropped action on the tab under it. A tab that already has an action is only
-        replaced after confirmation. A drop on one of the extra tabs shown for the drag
-        adds the four extra tabs; a drop on one of the four tabs leaves the gate at four.
-        The Flame Hotkey item first asks for the shortcut's name; without one nothing changes.
+        replaced after confirmation. A drop between two tabs adds a new tab there with the
+        action, without asking. The Flame Hotkey item first asks for the shortcut's name;
+        without one nothing changes.
 
         Args
         ----
@@ -1956,18 +2632,17 @@ class GateUISetupGraphic(QtWidgets.QWidget):
                 Where the action was dropped, in the widget.
 
             action (dict):
-                Batch action with 'script', 'group' and 'action'.
+                Action with 'script', 'group' and 'action'.
         """
 
         self.drop_pending = False
 
-        # Find the tab at the drop, then end the drag's highlight and extra tabs
+        # Find where the drop goes, then end the drag's highlight and preview
         self.drag_over(position)
-        section_index = self.hover_section
-        extra_preview = self.extra_preview
+        drop_target = self.drop_target
         self.drag_leave()
 
-        if section_index is None:
+        if drop_target is None:
             return
 
         # The Flame Hotkey item becomes the named Flame shortcut. Cancelled or not found, nothing is added
@@ -1976,26 +2651,24 @@ class GateUISetupGraphic(QtWidgets.QWidget):
             if action is None:
                 return
 
-        sections = self.sections
+        drop_kind, section_index = drop_target
 
-        if extra_preview:
-            if section_index % 2:
-                sections = add_extra_sections(sections)
-            else:
-                section_index //= 2
-
-        if sections[section_index]['script'] and not self.confirm_replace(sections[section_index], action):
+        if drop_kind == 'tab' and self.sections[section_index]['script'] and not self.confirm_replace(self.sections[section_index], action['action']):
             return
 
         # A new action's tab starts with the action's name
-        sections[section_index] = {
+        section = {
             'label': action['action'],
             'script': action['script'],
             'group': list(action['group']),
             'action': action['action'],
             }
 
-        self.sections = sections
+        if drop_kind == 'insert':
+            self.sections = self.sections[:section_index] + [section] + self.sections[section_index:]
+        else:
+            self.sections[section_index] = section
+
         self.selected_section = section_index
         self.update()
 
@@ -2006,11 +2679,12 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         Drop Tab
         ========
 
-        Move a dragged tab's name and action to the tab it was dropped on. A blank tab takes
-        them and the dragged tab is left blank; a tab that has something on it swaps with
-        the dragged tab, so nothing is lost. A drop on one of the extra tabs shown for the
-        drag adds the four extra tabs. A drop on the dragged tab itself, at the center or
-        off the gate changes nothing.
+        Handle a tab dropped on the gate. Between two tabs it moves there. On a blank tab
+        its name and action move to that tab and the dragged tab is left blank. On a tab that
+        has something on it a menu asks to Replace or Swap: Swap trades the two tabs' places,
+        Replace (after confirmation) puts the dragged tab's name and action on that tab and
+        leaves the dragged tab blank. A drop on the dragged tab itself, in a space next to it,
+        at the center or off the gate changes nothing, and so does closing the menu.
 
         Args
         ----
@@ -2023,35 +2697,118 @@ class GateUISetupGraphic(QtWidgets.QWidget):
 
         self.drop_pending = False
 
-        # Find the tab at the drop, then end the drag's highlight and extra tabs
-        self.drag_over(position, gate_only=True)
-        section_index = self.hover_section
-        extra_preview = self.extra_preview
+        # Find where the drop goes, then end the drag's highlight and preview
+        self.drag_over(position, source_index)
+        drop_target = self.drop_target
         self.drag_leave()
 
-        sections = self.sections
-
-        if section_index is None or not 0 <= source_index < len(sections):
+        if drop_target is None:
             return
 
-        # With the extra tabs added every tab that was there moves to twice its index
-        if extra_preview:
-            if section_index % 2:
-                sections = add_extra_sections(sections)
-                source_index *= 2
+        sections = list(self.sections)
+
+        drop_kind, section_index = drop_target
+
+        if drop_kind == 'insert':
+            order = self.tab_order(drop_target, source_index)
+            section_index = order.index(source_index)
+            if section_index == source_index:
+                return
+
+            sections = [self.sections[index] for index in order]
+        elif section_index == source_index:
+            return
+        else:
+            target_section = sections[section_index]
+            source_section = sections[source_index]
+
+            if not target_section['script'] and not target_section['label']:
+                sections[section_index] = source_section
+                sections[source_index] = blank_section()
             else:
-                section_index //= 2
+                choice = self.replace_or_swap()
 
-        if section_index == source_index:
-            return
-
-        sections[section_index], sections[source_index] = sections[source_index], sections[section_index]
+                if choice == 'Swap':
+                    sections[section_index], sections[source_index] = source_section, target_section
+                elif choice == 'Replace' and self.confirm_replace(target_section, section_name(source_section)):
+                    sections[section_index] = source_section
+                    sections[source_index] = blank_section()
+                else:
+                    return
 
         self.sections = sections
         self.selected_section = section_index
         self.update()
 
         self.sections_changed()
+
+    def replace_or_swap(self) -> str | None:
+        """
+        Replace Or Swap
+        ===============
+
+        Show a small menu at the cursor asking what a tab dropped on a tab that has
+        something on it should do.
+
+        Returns
+        -------
+            choice (str | None): 'Replace' or 'Swap'. None if the menu was closed without a choice.
+        """
+
+        return self.show_menu([('Replace', True), ('Swap', True)])
+
+    def show_menu(self, items: list) -> str | None:
+        """
+        Show Menu
+        =========
+
+        Show a small menu at the cursor and wait for a choice.
+
+        Args
+        ----
+            items (list): One (text, enabled) per menu item, in order. A disabled item is greyed out.
+
+        Returns
+        -------
+            choice (str | None): Text of the chosen item. None if the menu was closed without a choice.
+        """
+
+        menu = QtWidgets.QMenu(self)
+        menu.setFont(FONT)
+
+        # Same look as PyFlameLib's right-click menus
+        menu.setStyleSheet(f"""
+            QMenu {{
+                background-color: rgb(44, 54, 68);
+                color: rgb(170, 170, 170);
+                border: 1px solid rgb(35, 43, 54);
+                padding: {pyflame.gui_resize(4)}px;
+                }}
+            QMenu::item {{
+                background-color: transparent;
+                color: rgb(170, 170, 170);
+                padding: {pyflame.gui_resize(4)}px {pyflame.gui_resize(8)}px;
+                }}
+            QMenu::item:selected {{
+                background-color: rgb(73, 86, 99);
+                color: rgb(220, 220, 220);
+                }}
+            QMenu::item:disabled {{
+                background-color: transparent;
+                color: {Color.TEXT_DISABLED.value};
+                }}
+            """)
+
+        for text, enabled in items:
+            menu.addAction(text).setEnabled(enabled)
+
+        chosen_action = menu.exec(QtGui.QCursor.pos())
+        menu.deleteLater()
+
+        if chosen_action is None:
+            return None
+
+        return chosen_action.text()
 
     def dragged_tab(self, event) -> int | None:
         """
@@ -2104,10 +2861,10 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         Drag Ended
         ==========
 
-        Stop highlighting and stop showing the extra tabs when a drag ended without a drop
-        here, in case the drag never told the widget it left (a drag cancelled with Escape).
-        After a drop here they are left alone: the drop is handled just after the drag ends
-        and still needs them.
+        Stop highlighting and stop showing the gate as it would be after the drop when a drag
+        ended without a drop here, in case the drag never told the widget it left (a drag
+        cancelled with Escape). After a drop here they are left alone: the drop is handled
+        just after the drag ends and still needs them.
         """
 
         if not self.drop_pending:
@@ -2120,16 +2877,16 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         Drag Enter Event
         ================
 
-        Take drags of a Batch action or of one of the gate's own tabs only.
+        Take drags of an action from the list or of one of the gate's own tabs only.
 
         Args
         ----
             event (QDragEnterEvent): Qt drag enter event.
         """
 
-        tab_drag = self.dragged_tab(event) is not None
+        source_index = self.dragged_tab(event)
 
-        if not tab_drag and self.dragged_action(event.source()) is None:
+        if source_index is None and self.dragged_action(event.source()) is None:
             event.ignore()
 
             return
@@ -2138,7 +2895,7 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         event.setDropAction(QtCore.Qt.CopyAction)
         event.accept()
 
-        self.drag_over(event.position().toPoint(), gate_only=tab_drag)
+        self.drag_over(event.position().toPoint(), source_index)
 
     def dragMoveEvent(self, event) -> None:
         """
@@ -2156,7 +2913,7 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         event.setDropAction(QtCore.Qt.CopyAction)
         event.accept()
 
-        self.drag_over(event.position().toPoint(), gate_only=self.dragged_tab(event) is not None)
+        self.drag_over(event.position().toPoint(), self.dragged_tab(event))
 
     def dragLeaveEvent(self, event) -> None:
         """
@@ -2177,7 +2934,7 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         Drop Event
         ==========
 
-        Take a dropped Batch action or tab.
+        Take a dropped action or tab.
 
         Args
         ----
@@ -2217,8 +2974,8 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         =================
 
         Select the pressed tab, and remember it in case the press turns into a drag of the
-        tab. A press outside the drawn gate selects nothing. The press is kept from the
-        window, which would start moving.
+        tab. A press outside the drawn gate selects nothing. A right-click is left to
+        contextMenuEvent. The press is kept from the window, which would start moving.
 
         Args
         ----
@@ -2226,6 +2983,9 @@ class GateUISetupGraphic(QtWidgets.QWidget):
         """
 
         self.press_section = None
+
+        if event.button() == QtCore.Qt.RightButton:
+            return
 
         position = event.position().toPoint()
 
@@ -2292,6 +3052,59 @@ class GateUISetupGraphic(QtWidgets.QWidget):
 
         self.press_section = None
 
+    def contextMenuEvent(self, event) -> None:
+        """
+        Context Menu Event
+        ==================
+
+        Right-click on a tab: select it, then show a menu to rename it, delete it or add a
+        new tab after it. Right-click between two tabs, while more tabs can be added: show
+        a menu to add a new tab there. At the center or off the drawn gate nothing happens.
+
+        Args
+        ----
+            event (QContextMenuEvent): Qt context menu event.
+        """
+
+        event.accept()
+
+        position = event.pos()
+
+        # Outside the glow there is no tab to click
+        if not self.in_gate(position):
+            return
+
+        angle = self.angle_at(position)
+        if angle is None:
+            return
+
+        section_count = len(self.sections)
+        drop_kind, section_index = self.drop_target_at(angle, None)
+
+        # Between two tabs, only while more tabs can be added
+        if drop_kind == 'insert':
+            if self.show_menu([('Add New Tab', True)]) == 'Add New Tab':
+                self.add_tab(section_index)
+
+            return
+
+        self.selected_section = section_index
+        self.update()
+        self.sections_changed()
+
+        choice = self.show_menu([
+            ('Rename Tab', True),
+            ('Delete Tab', section_count > MIN_SECTION_COUNT),
+            ('Add New Tab', section_count < MAX_SECTION_COUNT),
+            ])
+
+        if choice == 'Rename Tab':
+            self.rename_tab()
+        elif choice == 'Delete Tab':
+            self.remove_tab()
+        elif choice == 'Add New Tab':
+            self.add_tab(section_index + 1)
+
     def paintEvent(self, event) -> None:
         """
         Paint Event
@@ -2304,10 +3117,10 @@ class GateUISetupGraphic(QtWidgets.QWidget):
             event (QPaintEvent): Qt paint event.
         """
 
-        # While the extra tabs are shown for a drag, the selected tab is at twice its index
+        # While a drag shows the gate as it would be after the drop, the selected tab can be at another index
         selected_section = self.selected_section
-        if self.extra_preview and selected_section is not None:
-            selected_section *= 2
+        if selected_section is not None:
+            selected_section = self.tab_order(self.drop_target, self.drag_source).index(selected_section)
 
         painter = QtGui.QPainter(self)
         painter.translate((self.width() - self.gate_size) / 2, (self.height() - self.gate_size) / 2)
@@ -2319,7 +3132,22 @@ class GateUISetupGraphic(QtWidgets.QWidget):
 
 class GateUISetup:
 
-    def __init__(self, selection) -> None:
+    def __init__(self, selection, view_name: str | None=None) -> None:
+        """
+        Init
+        ====
+
+        Open the Gate UI Setup window, or bring an open one to the front.
+
+        Args
+        ----
+            selection (tuple):
+                Items selected in Flame when the menu was run. Not used.
+
+            view_name (str | None):
+                Name of the view to show first, such as Media Panel. None shows the view the
+                window was last showing.
+        """
 
         pyflame.print_title(f'{SCRIPT_NAME} Setup {SCRIPT_VERSION}')
 
@@ -2338,19 +3166,47 @@ class GateUISetup:
         # A config that can't be read must not keep Setup from opening: show the default tabs, Save replaces the config
         try:
             self.settings = load_config()
-            sections = self.settings.sections
+            saved_sections = {view['name']: self.settings.get(view['config_key']) for view in GATE_VIEWS}
             hotkey = clean_hotkey(self.settings.get('hotkey_key'), self.settings.get('hotkey_modifiers'))
             ui_scale = clean_ui_scale(self.settings.get('ui_scale'))
+            saved_view = self.settings.get('setup_view')
         except Exception as e:
             pyflame.print(f'Config could not be loaded, showing the default tabs: {e}', print_type=PrintType.ERROR, script_name=SCRIPT_NAME)
             self.settings = None
-            sections = None
+            saved_sections = {}
             hotkey = (DEFAULT_HOTKEY_KEY, DEFAULT_HOTKEY_MODIFIERS)
             ui_scale = DEFAULT_UI_SCALE
+            saved_view = None
 
-        self.sections = clean_sections(sections)
+        # Tabs of every view, edited in memory until Save
+        self.view_sections = {view['name']: clean_sections(saved_sections.get(view['name']), view['default_sections']) for view in GATE_VIEWS}
         self.hotkey = hotkey
         self.ui_scale = ui_scale
+
+        # View the window was showing when it was last closed, as saved, so Cancel only writes it when it changed
+        self.saved_view = saved_view
+
+        # Where Flame can't tell what the cursor is over (Linux), only the Batch Schematic gate can open, so only it is set up
+        if cursor_area() == FlameArea.UNKNOWN:
+            self.view_names = [BATCH_VIEW_NAME]
+        else:
+            self.view_names = [view['name'] for view in GATE_VIEWS]
+
+        # A saved view this window doesn't offer (saved where every view is offered) is kept as it is by Save and Cancel
+        if clean_view_name(saved_view) not in self.view_names:
+            self.kept_view = clean_view_name(saved_view)
+        else:
+            self.kept_view = None
+
+        # View shown first: the one asked for, otherwise the one shown last
+        if view_name in self.view_names:
+            self.view_name = view_name
+        elif clean_view_name(saved_view) in self.view_names:
+            self.view_name = clean_view_name(saved_view)
+        else:
+            self.view_name = BATCH_VIEW_NAME
+
+        self.sections = self.view_sections[self.view_name]
 
         # Help window opened from Setup, if any
         self.help_window = None
@@ -2364,7 +3220,7 @@ class GateUISetup:
             Dragged Action
             ==============
 
-            Get the Batch action being dragged.
+            Get the action being dragged.
 
             Args
             ----
@@ -2380,20 +3236,20 @@ class GateUISetup:
 
             return self.actions_tree.currentItem().data(0, QtCore.Qt.UserRole)
 
-        def confirm_replace(section: dict, action: dict) -> bool:
+        def confirm_replace(section: dict, new_name: str) -> bool:
             """
             Confirm Replace
             ===============
 
-            Ask if the action on a tab should be replaced with the one dropped on it.
+            Ask if what is on a tab should be replaced with the action or tab dropped on it.
 
             Args
             ----
                 section (dict):
-                    Section the action was dropped on.
+                    Section the action or tab was dropped on.
 
-                action (dict):
-                    Batch action that was dropped.
+                new_name (str):
+                    Name of the dropped action or tab.
 
             Returns
             -------
@@ -2402,7 +3258,7 @@ class GateUISetup:
 
             return bool(
                 PyFlameMessageWindow(
-                    message=f'Replace {section_name(section)} with {action["action"]}?',
+                    message=f'Replace {section_name(section)} with {new_name}?',
                     message_type=MessageType.CONFIRM,
                     parent=self.setup_window,
                     )
@@ -2485,8 +3341,69 @@ class GateUISetup:
 
             self.tab_name_entry.enabled = section_index is not None
             self.clear_tab_button.enabled = section_index is not None
-            self.add_extra_tabs_button.enabled = len(sections) <= SECTION_COUNT
-            self.remove_extra_tabs_button.enabled = len(sections) > SECTION_COUNT
+            self.add_tab_button.enabled = len(sections) < MAX_SECTION_COUNT
+            self.remove_tab_button.enabled = section_index is not None and len(sections) > MIN_SECTION_COUNT
+
+        def fill_actions_tree() -> None:
+            """
+            Fill Actions Tree
+            =================
+
+            Fill the Available Actions list with the actions of the view shown, grouped by menu group.
+            """
+
+            self.actions_tree.clear()
+
+            actions_by_group = {}
+            for action in find_actions(gate_view(self.view_name)['hook']):
+                actions_by_group.setdefault(group_name(action['group']), []).append(action)
+
+            # The Flame group (Flame Hotkey) always comes first, Other last. Another script's actions in a menu group also
+            # named Flame are listed under the same heading
+            flame_group = group_name(FLAME_HOTKEY_ACTION['group'])
+
+            for group in sorted(actions_by_group, key=lambda name: (name != flame_group, name == NO_GROUP_NAME, name.lower())):
+                group_item = self.actions_tree.add_item_with_columns([group])
+
+                for action in sorted(actions_by_group[group], key=lambda action: action['action'].lower()):
+                    action_item = self.actions_tree.add_item_with_columns([action['action']], parent=group_item)
+                    action_item.setData(0, QtCore.Qt.UserRole, action)
+
+            # Set what can be done with each item once the list is filled, the tree widget changes item flags as items
+            # are added. It lets an item be dragged when it can be selected, so the groups can't be and the actions can
+            for group_index in range(self.actions_tree.topLevelItemCount()):
+                group_item = self.actions_tree.topLevelItem(group_index)
+                group_item.setFlags(QtCore.Qt.ItemIsEnabled)
+                group_item.setExpanded(True)
+
+                for action_index in range(group_item.childCount()):
+                    group_item.child(action_index).setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+
+        def view_changed() -> None:
+            """
+            View Changed
+            ============
+
+            Show the gate of the view picked in the Gate UI View menu. The tabs of the view shown
+            until now are kept, unsaved, for Save. Picking the view already shown changes nothing.
+            """
+
+            view_name = self.view_menu.text
+            if view_name == self.view_name or view_name not in self.view_sections:
+                return
+
+            # Keep the edited tabs of the view shown until now
+            self.view_sections[self.view_name] = self.gate_graphic.sections
+            self.view_name = view_name
+
+            # New view's tabs, with no tab selected and no drag highlight left
+            self.gate_graphic.sections = self.view_sections[view_name]
+            self.gate_graphic.selected_section = None
+            self.gate_graphic.press_section = None
+            self.gate_graphic.drag_leave()
+
+            fill_actions_tree()
+            update_tab_widgets()
 
         def tab_name_changed(text: str) -> None:
             """
@@ -2524,60 +3441,75 @@ class GateUISetup:
 
             update_tab_widgets()
 
-        def add_extra_tabs() -> None:
+        def rename_tab() -> None:
             """
-            Add Extra Tabs
-            ==============
+            Rename Tab
+            ==========
 
-            Add the four extra tabs, one blank tab between each of the four. They always come together.
+            Put the cursor in the Tab Name entry with its text selected, so typing renames the selected tab.
+            """
+
+            self.tab_name_entry.setFocus()
+            self.tab_name_entry.selectAll()
+
+        def add_tab() -> None:
+            """
+            Add Tab
+            =======
+
+            Add one blank tab after the selected tab, or after the last tab when none is selected.
+            """
+
+            section_index = self.gate_graphic.selected_section
+            insert_tab(len(self.gate_graphic.sections) if section_index is None else section_index + 1)
+
+        def insert_tab(insert_index: int) -> None:
+            """
+            Insert Tab
+            ==========
+
+            Add one blank tab at an index, unless the gate already has the most tabs. The new tab
+            becomes the selected tab.
+
+            Args
+            ----
+                insert_index (int): Index the new tab goes at. The number of tabs adds it at the end.
             """
 
             sections = self.gate_graphic.sections
-            if len(sections) > SECTION_COUNT:
+            if len(sections) >= MAX_SECTION_COUNT:
                 return
 
-            # The four tabs already there move to twice their index
-            section_index = self.gate_graphic.selected_section
-            if section_index is not None:
-                self.gate_graphic.selected_section = section_index * 2
-
-            self.gate_graphic.sections = add_extra_sections(sections)
+            self.gate_graphic.sections = sections[:insert_index] + [blank_section()] + sections[insert_index:]
+            self.gate_graphic.selected_section = insert_index
             self.gate_graphic.update()
 
             update_tab_widgets()
 
-        def remove_extra_tabs() -> None:
+        def remove_tab() -> None:
             """
-            Remove Extra Tabs
-            =================
+            Remove Tab
+            ==========
 
-            Remove the four extra tabs, after confirmation. They always go together.
+            Remove the selected tab. A tab with a name or an action is only removed after confirmation.
             """
 
             sections = self.gate_graphic.sections
-            if len(sections) <= SECTION_COUNT:
+            section_index = self.gate_graphic.selected_section
+            if section_index is None or len(sections) <= MIN_SECTION_COUNT:
                 return
 
-            # Tell the user what is on the tabs that will be erased
-            extra_names = [section_name(section) for section in sections[1::2] if section['script'] or section['label']]
-            if extra_names:
-                erased = 'These tabs will be erased:\n\n' + '\n'.join(extra_names)
-            else:
-                erased = 'All four are blank.'
+            section = sections[section_index]
 
-            if not PyFlameMessageWindow(
-                message=f'Remove the extra tabs?\n\nThe four extra tabs are removed together, along with anything on them.\n\n{erased}',
+            if (section['script'] or section['label']) and not PyFlameMessageWindow(
+                message=f'Remove the tab {section_name(section)}?\n\nThe tab is removed along with its name and action.',
                 message_type=MessageType.WARNING,
                 parent=self.setup_window,
                 ):
                 return
 
-            # The four tabs that stay move to half their index
-            section_index = self.gate_graphic.selected_section
-            if section_index is not None:
-                self.gate_graphic.selected_section = None if section_index % 2 else section_index // 2
-
-            self.gate_graphic.sections = remove_extra_sections(sections)
+            self.gate_graphic.sections = sections[:section_index] + sections[section_index + 1:]
+            self.gate_graphic.selected_section = None
             self.gate_graphic.update()
 
             update_tab_widgets()
@@ -2806,20 +3738,28 @@ class GateUISetup:
             Save
             ====
 
-            Save the tabs, the hotkey and the UI Scale to the config file, have the gate use them from now on, and close the window.
-            A config that can't be read is written new. If the config can't be written an error is shown and the
-            window stays open.
+            Save the tabs of every view, the hotkey, the UI Scale and the view shown to the config file, have the gates
+            use them from now on, and close the window. A saved view this window doesn't offer is kept instead of the
+            view shown. A config that can't be read is written new. If the config can't be written an error is shown
+            and the window stays open.
             """
 
-            for section in self.gate_graphic.sections:
-                section['label'] = section['label'].strip()
+            # Tabs of the view shown are the picture's
+            self.view_sections[self.view_name] = self.gate_graphic.sections
 
-            config_values = {
-                'sections': self.gate_graphic.sections,
-                'hotkey_key': self.hotkey[0],
-                'hotkey_modifiers': self.hotkey[1],
-                'ui_scale': clean_ui_scale(self.ui_scale_slider.value),
-                }
+            for sections in self.view_sections.values():
+                for section in sections:
+                    section['label'] = section['label'].strip()
+
+            config_values = {view['config_key']: self.view_sections[view['name']] for view in GATE_VIEWS}
+            config_values.update(
+                {
+                    'hotkey_key': self.hotkey[0],
+                    'hotkey_modifiers': self.hotkey[1],
+                    'ui_scale': clean_ui_scale(self.ui_scale_slider.value),
+                    'setup_view': self.kept_view or self.view_name,
+                    }
+                )
 
             saved = False
 
@@ -2862,8 +3802,24 @@ class GateUISetup:
             Close Window
             ============
 
-            Close window without saving.
+            Close window without saving the tabs. The view shown is still saved when it isn't the
+            one saved before, so the window opens on it next time, unless the saved view is one this
+            window doesn't offer. Only that is written; a failure is printed as a warning.
             """
+
+            if self.kept_view is None and self.view_name != self.saved_view:
+                try:
+                    if self.settings is None:
+                        raise RuntimeError('the config file could not be read when Gate UI Setup opened')
+
+                    # Written with the tabs as they were loaded, not the unsaved ones, so only the view changes
+                    self.settings.save_config(
+                        config_values={
+                            'setup_view': self.view_name,
+                            }
+                        )
+                except Exception as e:
+                    pyflame.print(f'The Gate UI View could not be saved: {e}', print_type=PrintType.WARNING, script_name=SCRIPT_NAME)
 
             self.setup_window.close()
 
@@ -2876,7 +3832,7 @@ class GateUISetup:
             title=f'Gate UI Setup <small>{SCRIPT_VERSION}</small>',
             escape_pressed=close_window,
             grid_layout_columns=7,
-            grid_layout_rows=19,
+            grid_layout_rows=20,
             grid_layout_adjust_column_widths={3: 50}, # Empty column between the list and the gate
             parent=None,
             )
@@ -2905,6 +3861,16 @@ class GateUISetup:
         self.ui_scale_label = PyFlameLabel(
             text='UI Scale',
             )
+        self.view_label = PyFlameLabel(
+            text='Gate UI View',
+            )
+
+        # Menus
+        self.view_menu = PyFlameMenu(
+            text=self.view_name,
+            menu_options=self.view_names,
+            connect=view_changed,
+            )
 
         # Entries
         self.tab_name_entry = PyFlameEntry(
@@ -2920,39 +3886,14 @@ class GateUISetup:
             read_only=True,
             )
 
-        # Available actions list, grouped by menu group. Only the actions can be dragged, and a drag only ever copies
+        # Available actions list of the view shown, grouped by menu group. Only the actions can be dragged, and a drag only ever copies
         self.actions_tree = PyFlameTreeWidget(
             column_names=['Action'],
             top_level_selectable=False,
             top_level_collapsible=True,
             draggable=True,
             )
-        self.actions_tree.clear()
-
-        actions_by_group = {}
-        for action in find_batch_actions():
-            actions_by_group.setdefault(group_name(action['group']), []).append(action)
-
-        # The Flame group (Flame Hotkey) always comes first, Other last. Another script's actions in a menu group also
-        # named Flame are listed under the same heading
-        flame_group = group_name(FLAME_HOTKEY_ACTION['group'])
-
-        for group in sorted(actions_by_group, key=lambda name: (name != flame_group, name == NO_GROUP_NAME, name.lower())):
-            group_item = self.actions_tree.add_item_with_columns([group])
-
-            for action in sorted(actions_by_group[group], key=lambda action: action['action'].lower()):
-                action_item = self.actions_tree.add_item_with_columns([action['action']], parent=group_item)
-                action_item.setData(0, QtCore.Qt.UserRole, action)
-
-        # Set what can be done with each item once the list is filled, the tree widget changes item flags as items
-        # are added. It lets an item be dragged when it can be selected, so the groups can't be and the actions can
-        for group_index in range(self.actions_tree.topLevelItemCount()):
-            group_item = self.actions_tree.topLevelItem(group_index)
-            group_item.setFlags(QtCore.Qt.ItemIsEnabled)
-            group_item.setExpanded(True)
-
-            for action_index in range(group_item.childCount()):
-                group_item.child(action_index).setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+        fill_actions_tree()
 
         # Gate picture
         self.gate_graphic = GateUISetupGraphic(
@@ -2961,6 +3902,9 @@ class GateUISetup:
             confirm_replace=confirm_replace,
             sections_changed=update_tab_widgets,
             name_flame_hotkey=name_flame_hotkey,
+            rename_tab=rename_tab,
+            remove_tab=remove_tab,
+            add_tab=insert_tab,
             )
         self.actions_tree.drag_end_connect_callback = self.gate_graphic.drag_ended
 
@@ -2980,13 +3924,13 @@ class GateUISetup:
             text='Clear Tab',
             connect=clear_tab,
             )
-        self.add_extra_tabs_button = PyFlameButton(
-            text='Add Extra Tabs',
-            connect=add_extra_tabs,
+        self.add_tab_button = PyFlameButton(
+            text='Add Tab',
+            connect=add_tab,
             )
-        self.remove_extra_tabs_button = PyFlameButton(
-            text='Remove Extra Tabs',
-            connect=remove_extra_tabs,
+        self.remove_tab_button = PyFlameButton(
+            text='Remove Tab',
+            connect=remove_tab,
             )
         self.help_button = PyFlameButton(
             text='Help',
@@ -3006,30 +3950,33 @@ class GateUISetup:
         # [Widget Layout]
         # ------------------------------------------------------------------------------
 
-        self.setup_window.grid_layout.addWidget(self.actions_label, 0, 0, 1, 3)
-        self.setup_window.grid_layout.addWidget(self.actions_tree, 1, 0, 13, 3)
+        self.setup_window.grid_layout.addWidget(self.actions_label, 1, 0, 1, 3)
+        self.setup_window.grid_layout.addWidget(self.actions_tree, 2, 0, 13, 3)
 
-        self.setup_window.grid_layout.addWidget(self.hotkey_label, 15, 0)
-        self.setup_window.grid_layout.addWidget(self.hotkey_entry, 15, 1)
-        self.setup_window.grid_layout.addWidget(self.edit_hotkey_button, 15, 2)
-        self.setup_window.grid_layout.addWidget(self.ui_scale_label, 16, 0)
-        self.setup_window.grid_layout.addWidget(self.ui_scale_slider, 16, 1)
+        self.setup_window.grid_layout.addWidget(self.hotkey_label, 16, 0)
+        self.setup_window.grid_layout.addWidget(self.hotkey_entry, 16, 1)
+        self.setup_window.grid_layout.addWidget(self.edit_hotkey_button, 16, 2)
+        self.setup_window.grid_layout.addWidget(self.ui_scale_label, 17, 0)
+        self.setup_window.grid_layout.addWidget(self.ui_scale_slider, 17, 1)
 
-        self.setup_window.grid_layout.addWidget(self.gate_label, 0, 4, 1, 3)
-        self.setup_window.grid_layout.addWidget(self.gate_graphic, 1, 4, 13, 3)
+        self.setup_window.grid_layout.addWidget(self.view_label, 0, 4)
+        self.setup_window.grid_layout.addWidget(self.view_menu, 0, 5, 1, 2)
 
-        self.setup_window.grid_layout.addWidget(self.tab_name_label, 14, 4)
-        self.setup_window.grid_layout.addWidget(self.tab_name_entry, 14, 5, 1, 2)
-        self.setup_window.grid_layout.addWidget(self.tab_action_label, 15, 4)
-        self.setup_window.grid_layout.addWidget(self.tab_action_entry, 15, 5, 1, 2)
+        self.setup_window.grid_layout.addWidget(self.gate_label, 1, 4, 1, 3)
+        self.setup_window.grid_layout.addWidget(self.gate_graphic, 2, 4, 13, 3)
 
-        self.setup_window.grid_layout.addWidget(self.clear_tab_button, 16, 4)
-        self.setup_window.grid_layout.addWidget(self.add_extra_tabs_button, 16, 5)
-        self.setup_window.grid_layout.addWidget(self.remove_extra_tabs_button, 16, 6)
+        self.setup_window.grid_layout.addWidget(self.tab_name_label, 15, 4)
+        self.setup_window.grid_layout.addWidget(self.tab_name_entry, 15, 5, 1, 2)
+        self.setup_window.grid_layout.addWidget(self.tab_action_label, 16, 4)
+        self.setup_window.grid_layout.addWidget(self.tab_action_entry, 16, 5, 1, 2)
 
-        self.setup_window.grid_layout.addWidget(self.help_button, 18, 0)
-        self.setup_window.grid_layout.addWidget(self.cancel_button, 18, 5)
-        self.setup_window.grid_layout.addWidget(self.save_button, 18, 6)
+        self.setup_window.grid_layout.addWidget(self.clear_tab_button, 17, 4)
+        self.setup_window.grid_layout.addWidget(self.add_tab_button, 17, 5)
+        self.setup_window.grid_layout.addWidget(self.remove_tab_button, 17, 6)
+
+        self.setup_window.grid_layout.addWidget(self.help_button, 19, 0)
+        self.setup_window.grid_layout.addWidget(self.cancel_button, 19, 5)
+        self.setup_window.grid_layout.addWidget(self.save_button, 19, 6)
 
         # The window was sized for its empty grid, with a space between every row. Qt leaves no space between
         # rows whose every cell is covered by the same tall widgets (the list and the gate picture), so the
@@ -3050,7 +3997,11 @@ class GateUISetup:
 # [Entry Points]
 # ==============================================================================
 
+# Gate last shown, used to close it. At most one gate is showing at a time
 gate_window = None
+
+# Built gate of each view, by view name
+gate_windows = {}
 
 # Hotkey that opens the gate, kept in memory so the config is never read on a key press
 hotkey_key = DEFAULT_HOTKEY_KEY
@@ -3169,25 +4120,69 @@ def setup_window_open() -> bool:
 
     return find_setup_window() is not None
 
-def show_gate_ui(selection) -> None:
+def view_gate_window(view_name: str) -> GateUI:
+    """
+    View Gate Window
+    ================
+
+    Get the gate of a view. Each view's gate is built once, with the tabs saved in the config,
+    and reused so it pops up quickly. The gate is not shown.
+
+    Args
+    ----
+        view_name (str): Name of the view, such as Batch Schematic.
+
+    Returns
+    -------
+        gate (GateUI): The view's gate.
+    """
+
+    view_name = clean_view_name(view_name)
+
+    # Build the view's gate the first time only
+    if view_name not in gate_windows:
+        gate_windows[view_name] = GateUI(load_sections(view_name), load_ui_scale(), view_name)
+
+    return gate_windows[view_name]
+
+def view_set_up(view_name: str) -> bool:
+    """
+    View Set Up
+    ===========
+
+    Check if any tab of a view's gate has an action.
+
+    Args
+    ----
+        view_name (str): Name of the view, such as Batch Schematic.
+
+    Returns
+    -------
+        set_up (bool): True if at least one tab has an action. False if every tab is blank.
+    """
+
+    return any(section['script'] for section in view_gate_window(view_name).sections)
+
+def show_gate_ui(selection, view_name: str=BATCH_VIEW_NAME) -> None:
     """
     Show GateUI
     ===========
 
-    Show the gate at the cursor. The gate is built once, with the tabs saved in the config,
-    and reused so it pops up quickly.
+    Show a view's gate at the cursor. It becomes the gate in use (gate_window) until another
+    is shown.
 
     Args
     ----
-        selection (list): Items selected in Flame when the menu was run.
+        selection (list):
+            Items selected in Flame when the menu was run. Not used.
+
+        view_name (str):
+            Name of the view whose gate to show, such as Batch Schematic.
     """
 
     global gate_window
 
-    # Build gate the first time only
-    if gate_window is None:
-        gate_window = GateUI(load_sections(), load_ui_scale())
-
+    gate_window = view_gate_window(view_name)
     gate_window.show_at_cursor()
 
 def reset_gate_window() -> None:
@@ -3195,16 +4190,18 @@ def reset_gate_window() -> None:
     Reset Gate Window
     =================
 
-    Drop the built gate, so the next time it opens it is built again with the tabs saved
-    in the config.
+    Drop every built gate, so the next time each opens it is built again with the tabs
+    saved in the config.
     """
 
     global gate_window
 
-    if gate_window is not None:
-        gate_window.hide()
-        gate_window.deleteLater()
-        gate_window = None
+    for gate in gate_windows.values():
+        gate.hide()
+        gate.deleteLater()
+
+    gate_windows.clear()
+    gate_window = None
 
 # ==============================================================================
 # [Click Filter]
@@ -3229,15 +4226,21 @@ class GateUIClickFilter(QtCore.QObject):
         # Count of tablet pen arrivals seen, to check that Flame passes them on
         self.pen_arrivals = 0
 
+        # Whether the last real press of the hotkey was kept from Flame, so its auto-repeats are handled the same way
+        self.hotkey_press_taken = False
+
+        # True from a hotkey press over a view with no tabs set up until its message is closed, so messages never stack
+        self.message_showing = False
+
     def eventFilter(self, watched, event) -> bool:
         """
         Event Filter
         ============
 
         Close an open gate when the mouse is pressed anywhere off it or Escape is pressed,
-        and open the gate on the hotkey in Batch. This sees every Qt event in Flame, so
-        anything that is not a mouse press, a key press or a tablet pen coming into range is
-        passed on at once.
+        and open the gate of the view under the cursor on the hotkey. This sees every Qt event
+        in Flame, so anything that is not a mouse press, a key press or a tablet pen coming
+        into range is passed on at once.
 
         The gate never has keyboard focus, so Escape and the hotkey are caught here. Those two
         key presses are the only events this filter keeps from Flame.
@@ -3252,7 +4255,7 @@ class GateUIClickFilter(QtCore.QObject):
 
         Returns
         -------
-            handled (bool): True for an Escape press that closed the gate and for a press of the hotkey in Batch while Gate UI Setup is not open. False for everything else, so the event still reaches Flame.
+            handled (bool): True for an Escape press that closed the gate, and for a press of the hotkey (see gate_key_press) that closed a gate, opened the gate of the view under the cursor, or showed that view's not set up message. False for everything else, so the event still reaches Flame.
         """
 
         event_type = event.type()
@@ -3291,8 +4294,14 @@ class GateUIClickFilter(QtCore.QObject):
         Gate Key Press
         ==============
 
-        Open the gate when the hotkey is pressed in Batch, or close it if it is already open.
-        Nothing is done, and the key is passed on, while the Gate UI Setup window is open.
+        Open the gate of the view under the cursor (see GATE_VIEWS) when the hotkey is pressed
+        in the Batch tab, or close a gate that is already open, wherever the cursor is. If every
+        tab of that view's gate is blank, a message offers to open Gate UI Setup instead. Where
+        Flame can't tell what the cursor is over (Linux), the Batch Schematic gate opens
+        anywhere in the Batch tab. Outside the Batch tab, over an area with no view, and while
+        Gate UI Setup or a not set up message is open, nothing is done and the key is passed
+        on. Auto-repeats of the hotkey are kept from Flame or passed on the same way as the
+        press that started them.
 
         Args
         ----
@@ -3304,7 +4313,7 @@ class GateUIClickFilter(QtCore.QObject):
 
         Returns
         -------
-            handled (bool): True if the key press was the hotkey in Batch and should go no further, otherwise False.
+            handled (bool): True if the key press was the hotkey and closed a gate, opened a gate or showed the not set up message, and so should go no further, otherwise False.
         """
 
         if not hotkey_pressed(event):
@@ -3318,20 +4327,82 @@ class GateUIClickFilter(QtCore.QObject):
         if setup_window_open():
             return False
 
+        # A not set up message is already showing, don't show another
+        if self.message_showing:
+            return False
+
+        # The gates only open in the Batch tab
         if flame.get_current_tab() != 'Batch':
             return False
 
-        # Holding the key down does nothing more, and the repeats are kept from Flame too
+        # Holding the key down does nothing more. The repeats go where the first press went, without asking for the area again
         if event.isAutoRepeat():
-            return True
+            return self.hotkey_press_taken
 
-        # Gate is already open, close it instead of opening it again
+        # Gate is already open, close it instead of opening it again, wherever the cursor is
         if gate_window is not None and gate_window.isVisible():
             gate_window.hide()
+            self.hotkey_press_taken = True
+
+            return True
+
+        # View under the cursor. Where areas can't be told apart, the Batch Schematic anywhere in the Batch tab, as before views
+        area = cursor_area()
+        if area == FlameArea.UNKNOWN:
+            view = gate_view(BATCH_VIEW_NAME)
         else:
-            show_gate_ui([])
+            view = area_view(area)
+
+        # Over an area with no view pass the key on, so Flame gets it as if GateUI weren't installed
+        if view is None:
+            self.hotkey_press_taken = False
+
+            return False
+
+        # No tab of the view's gate has an action: offer to set it up. Shown once this key press is handled, never from inside the filter
+        if not view_set_up(view['name']):
+            self.message_showing = True
+            QtCore.QTimer.singleShot(0, lambda: self.not_set_up_message(view['name']))
+            self.hotkey_press_taken = True
+
+            return True
+
+        show_gate_ui([], view['name'])
+        self.hotkey_press_taken = True
 
         return True
+
+    def not_set_up_message(self, view_name: str) -> None:
+        """
+        Not Set Up Message
+        ==================
+
+        Tell the user the gate of a view has no tabs set up, and ask whether to open Gate UI
+        Setup on that view now. Errors are printed, never raised.
+
+        Args
+        ----
+            view_name (str): Name of the view, such as Media Panel.
+        """
+
+        try:
+            open_setup = PyFlameMessageWindow(
+                message=(
+                    f'GateUI is not set up for the {view_name} view.\n\n'
+                    'Set it up in Flame Main Menu -> Logik -> Logik Portal Script Setup -> Gate UI Setup.\n\n'
+                    'Open Gate UI Setup now?'
+                    ),
+                message_type=MessageType.CONFIRM,
+                parent=None,
+                )
+
+            # After Flame reloads the script the Setup window to open is the newly loaded script's, not this one's
+            if open_setup:
+                getattr(sys.modules.get(__name__), 'GateUISetup', GateUISetup)((), view_name)
+        except Exception as e:
+            pyflame.print(f'GateUI could not offer to set up the {view_name} view: {e}', print_type=PrintType.ERROR, script_name=SCRIPT_NAME)
+        finally:
+            self.message_showing = False
 
     def mouse_press(self, watched) -> None:
         """
@@ -3402,7 +4473,7 @@ def get_main_menu_custom_ui_actions():
                 {
                     'name': 'Gate UI Setup',
                     'execute': GateUISetup,
-                    'minimumVersion': '2025.2'
+                    'minimumVersion': '2027'
                 }
             ]
         }

@@ -5,9 +5,9 @@ https://logik-portal.com/pyflame
 Python library for Autodesk Flame providing PyQt widgets styled to
 match Flame’s UI and utility functions that streamline script development.
 
-**Version:** 5.6.0<br>
+**Version:** 5.6.1<br>
 **Creation Date:** 10.31.20<br>
-**Update Date:** 11.23.26<br>
+**Update Date:** 12.07.26<br>
 **Written By:** Michael Vaglienty<br>
 **License:** MIT License (MIT) - see LICENSE file for details<br>
 

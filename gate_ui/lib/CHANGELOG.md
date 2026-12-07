@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
  
 https://logik-portal.com/pyflame
 
+## v5.6.1 [12.07.26]
+
+### Fixed
+
+- **PyFlameTreeWidget**
+    - Clearing or refilling a tree made with `top_level_collapsible=True` while a top-level item's
+      disclosure triangle was still animating (within about a tenth of a second of expanding or
+      collapsing it) printed `RuntimeError: Internal C++ object (QTreeWidgetItem) already deleted`,
+      and the error could repeat on later expands and collapses. `clear()` now stops those
+      animations first.
+
 ## v5.6.0 [11.23.26]
 
 ### Added
@@ -77,6 +88,8 @@ https://logik-portal.com/pyflame
               was shown.
             - A `RuntimeError: Internal C++ object (QTimer) already deleted` message was printed
               when Python exits.
+            - A `RuntimeError: Internal C++ object (...) already deleted` message was printed when
+              a window was closed while one of its tooltips was still waiting to show.
             - Its docstring said the `delay` and `duration` getters return seconds. They return
               milliseconds (used by the tooltip's own timers). The docstring now says so. Nothing
               else changed.

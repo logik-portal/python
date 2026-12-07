@@ -9,10 +9,10 @@
 
 """
 PyFlame Library
-Version: 5.6.0
+Version: 5.6.1
 Written By: Michael Vaglienty
 Creation Date: 10.31.20
-Update Date: 11.23.26
+Update Date: 12.07.26
 
 Minimum Flame 2025.2
 
@@ -4842,7 +4842,7 @@ class PyFlameToolTip:
         Show tooltip when mouse enters widget.
         """
 
-        if self.text and isValid(self._label):
+        if self.text and isValid(self._label) and isValid(self.widget):
             self._label.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents)
             self._fit_label()
             pos = self.widget.mapToGlobal(self.widget.rect().bottomLeft())
@@ -24985,6 +24985,12 @@ class PyFlameTreeWidget(QtWidgets.QTreeWidget):
 
         Clears all items from the PyFlameTreeWidget.
         """
+
+        # Stop disclosure triangle animations that are still running, their items are about to be deleted
+        for animation in list(getattr(self, '_branch_animations', {}).values()):
+            animation.stop()
+        self._branch_animations = {}
+        self._branch_angles = {}
 
         super().clear()
 
