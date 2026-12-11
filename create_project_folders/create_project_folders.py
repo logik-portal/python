@@ -9,11 +9,11 @@
 
 """
 Script Name: Create Project Folders
-Script Version: 2.0.0
+Script Version: 2.1.0
 Flame Version: 2025.2
 Written by: Michael Vaglienty
 Creation Date: 09.22.21
-Update Date: 11.09.26
+Update Date: 12.11.26
 
 License: MIT License (MIT) - see LICENSE file for details
 
@@ -98,6 +98,12 @@ To install:
     Copy script into /opt/Autodesk/shared/python/create_project_folders
 
 Updates:
+
+    v2.1.0 12.11.26
+        - Updated to PyFlameLib v5.6.1.
+        - Added right-click menus to the Setup window's folder trees to add, delete and sort libraries/folders. Sort
+          only sorts the items directly inside the right-clicked item.
+        - Added a Help button to the Setup window. It opens the Create Project Folders guide (README.md) in its own window.
 
     v2.0.0 11.09.26
         - Updated to PyFlameLib v5.5.3.
@@ -192,8 +198,9 @@ from lib.pyflame_lib_create_project_folders import *
 # ==============================================================================
 
 SCRIPT_NAME = 'Create Project Folders'
-SCRIPT_VERSION = 'v2.0.0'
+SCRIPT_VERSION = 'v2.1.0'
 SCRIPT_PATH = os.path.abspath(os.path.dirname(__file__))
+SCRIPT_URL = 'https://logik-portal.com/scripts/create_project_folders'
 
 DEFAULT_TEMPLATE = {
     'projects_path': '/Volumes/NAS/Jobs/<ProjectNickName>/<ProjectName>',
@@ -403,6 +410,91 @@ class CreateProjectFolders():
                     item_name='New Folder',
                     )
 
+        def sort_children(tree) -> None:
+            """
+            Sort Children
+            =============
+
+            Sort only the items directly inside the tree's selected item. Items further down keep their order.
+
+            Args
+            ----
+                tree (PyFlameTreeWidget): Tree to sort in.
+            """
+
+            # Stop if nothing is selected in the tree
+            if not tree.selectedItems():
+                return
+
+            item = tree.selectedItems()[0]
+            item.sortChildren(0, QtCore.Qt.AscendingOrder)
+
+            pyflame.print(f'Sorted: {item.text(0)}', text_color=TextColor.GREEN)
+
+        def update_media_panel_menu() -> None:
+            """
+            Update Media Panel Menu
+            =======================
+
+            Set the media panel tree's right-click menu for the selected item: Workspace, library or folder.
+            No menu when nothing is selected.
+            """
+
+            tree = self.media_panel_library_folders_tree
+
+            if not tree.selectedItems():
+                tree.context_menu = None
+
+                return
+
+            item = tree.selectedItems()[0]
+
+            if item.parent() is None:
+                tree.context_menu = {
+                    'Add Library': partial(tree.add_item, 'New Library'),
+                    'Sort Libraries': partial(sort_children, tree),
+                    }
+            elif item.parent().parent() is None:
+                tree.context_menu = {
+                    'Add Folder': partial(tree.add_item, 'New Folder'),
+                    'Delete Library': tree.delete_item,
+                    'Sort Folders': partial(sort_children, tree),
+                    }
+            else:
+                tree.context_menu = {
+                    'Add Folder': partial(tree.add_item, 'New Folder'),
+                    'Delete Folder': tree.delete_item,
+                    'Sort Folders': partial(sort_children, tree),
+                    }
+
+        def update_file_system_menu() -> None:
+            """
+            Update File System Menu
+            =======================
+
+            Set the file system tree's right-click menu for the selected item. The top item (project folder) can't be
+            deleted. No menu when nothing is selected.
+            """
+
+            tree = self.file_system_folder_tree
+
+            if not tree.selectedItems():
+                tree.context_menu = None
+
+                return
+
+            if tree.selectedItems()[0].parent() is None:
+                tree.context_menu = {
+                    'Add Folder': partial(tree.add_item, 'New Folder'),
+                    'Sort Folders': partial(sort_children, tree),
+                    }
+            else:
+                tree.context_menu = {
+                    'Add Folder': partial(tree.add_item, 'New Folder'),
+                    'Delete Folder': tree.delete_item,
+                    'Sort Folders': partial(sort_children, tree),
+                    }
+
         def store_template() -> None:
             """
             Store Template
@@ -446,6 +538,10 @@ class CreateProjectFolders():
                 menu_options=list(templates),
                 connect=switch_template,
                 )
+
+            # Trees were refilled, so set their right-click menus again
+            update_media_panel_menu()
+            update_file_system_menu()
 
         def switch_template() -> None:
             """
@@ -764,6 +860,26 @@ class CreateProjectFolders():
 
             self.mark_project()
 
+        def show_help() -> None:
+            """
+            Show Help
+            =========
+
+            Open the Create Project Folders guide (README.md) in a help window. If one is already open, bring it to the front instead.
+            """
+
+            if self.help_window is not None and self.help_window.is_open():
+                self.help_window.show()
+
+                return
+
+            self.help_window = PyFlameHelpWindow(
+                readme_path=os.path.join(SCRIPT_PATH, 'README.md'),
+                script_url=SCRIPT_URL,
+                title=f'{SCRIPT_NAME} Help <small>{SCRIPT_VERSION}</small>',
+                parent=self.setup_window,
+                )
+
         def close_window() -> None:
             """
             Close Window
@@ -773,6 +889,9 @@ class CreateProjectFolders():
             """
 
             self.setup_window.close()
+
+        # Help window opened from the Setup window, if any
+        self.help_window = None
 
         # Templates are edited in memory until Save
         templates = copy.deepcopy(self.settings.templates)
@@ -835,6 +954,12 @@ class CreateProjectFolders():
                 ],
             tree_dict=templates[template_name]['media_panel_library_folders'],
             )
+
+        # Tree right-click menus
+        self.media_panel_library_folders_tree.itemSelectionChanged.connect(update_media_panel_menu)
+        self.file_system_folder_tree.itemSelectionChanged.connect(update_file_system_menu)
+        update_media_panel_menu()
+        update_file_system_menu()
 
         # Token Push Button
         self.setup_token_push_button = PyFlameTokenMenu(
@@ -930,6 +1055,10 @@ class CreateProjectFolders():
             connect=save,
             color=Color.BLUE,
             )
+        setup_help_button = PyFlameButton(
+            text='Help',
+            connect=show_help,
+            )
         setup_cancel_button = PyFlameButton(
             text='Cancel',
             connect=close_window,
@@ -973,6 +1102,7 @@ class CreateProjectFolders():
         self.setup_window.grid_layout.addWidget(setup_browse_button, 12, 5)
         self.setup_window.grid_layout.addWidget(self.setup_token_push_button, 12, 6)
 
+        self.setup_window.grid_layout.addWidget(setup_help_button, 14, 0)
         self.setup_window.grid_layout.addWidget(setup_cancel_button, 14, 5)
         self.setup_window.grid_layout.addWidget(setup_save_button, 14, 6)
 
